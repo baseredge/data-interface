@@ -93,10 +93,10 @@ finally:
 
 ### 1.3 运行 Python 客户端示例
 
-仓库提供了图形化测试示例 [`d202_gui.py`](../../examples/legacy-python/d202_gui.py)：
+在下载中心解压代码示例合集，进入示例目录后运行图形化测试程序 `d202_gui.py`：
 
 ```bash
-python apps/data_interface/examples/legacy-python/d202_gui.py
+python d202_gui.py
 ```
 
 连接后可实时测试千档、十档、逐笔委托、逐笔成交的高频推送。
@@ -449,7 +449,7 @@ python apps/data_interface/examples/legacy-python/d202_gui.py
 `volumes` 的总和不一定等于 `totalCount`，因为服务可能只返回部分排队明细；判断“总量”看 `totalCount`，判断“本次返回了几笔”看 `batchCount` 或实际数组长度。
 
 > [!TIP]
-> **历史与竞价数据获取**：原 D202 实验性全市场快照功能已由 **D5 接口**（`/d5/l2plus/*`）全面取代。D5 原生提供盘后全量 L2 历史数据与当日早盘竞价数据的离线下载与解密解析，性能更高且无需客户端长连接分页拼包。
+> **历史与竞价数据获取**　使用 [D5 接口](d5_http_api.md) 下载并读取盘后全量 L2 历史数据与当日早盘竞价数据。
 
 ## 7. 稳定运行和错误处理
 

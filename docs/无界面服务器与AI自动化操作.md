@@ -116,7 +116,7 @@ running=true                    → 使用 proxyPort 做数据自测
 
 ## 5. 无依赖自动化脚本
 
-仓库提供 [`ai_control.py`](../../examples/legacy-python/ai_control.py)，只使用 Python 标准库，不需要安装第三方包。它不会把密码或卡密拼到命令行参数中。
+请在下载中心解压代码示例合集，并进入示例目录。脚本 `ai_control.py`，只使用 Python 标准库，不需要安装第三方包。它不会把密码或卡密拼到命令行参数中。
 
 脚本默认管理地址是 `http://127.0.0.1:9527`，也可以设置 `DI_ADMIN_BASE`。
 
@@ -128,18 +128,18 @@ running=true                    → 使用 proxyPort 做数据自测
 export DI_PHONE='你的手机号'
 export DI_PASSWORD='你的密码'
 
-python3 apps/data_interface/examples/legacy-python/ai_control.py status
-python3 apps/data_interface/examples/legacy-python/ai_control.py login
-python3 apps/data_interface/examples/legacy-python/ai_control.py web-off
+python3 ai_control.py status
+python3 ai_control.py login
+python3 ai_control.py web-off
 ```
 
 如果输出中的 `needRecharge` 为 `true`，注入卡密并继续：
 
 ```bash
 export DI_CARD_KEY='你的卡密'
-python3 apps/data_interface/examples/legacy-python/ai_control.py recharge
-python3 apps/data_interface/examples/legacy-python/ai_control.py start --port 8080
-python3 apps/data_interface/examples/legacy-python/ai_control.py smoke
+python3 ai_control.py recharge
+python3 ai_control.py start --port 8080
+python3 ai_control.py smoke
 ```
 
 用完后清理当前 shell 的敏感变量：
@@ -154,18 +154,18 @@ unset DI_PHONE DI_PASSWORD DI_CARD_KEY
 $env:DI_PHONE = '你的手机号'
 $env:DI_PASSWORD = '你的密码'
 
-python .\apps\data_interface\examples\legacy-python\ai_control.py status
-python .\apps\data_interface\examples\legacy-python\ai_control.py login
-python .\apps\data_interface\examples\legacy-python\ai_control.py web-off
+python .\ai_control.py status
+python .\ai_control.py login
+python .\ai_control.py web-off
 ```
 
 需要充值时：
 
 ```powershell
 $env:DI_CARD_KEY = '你的卡密'
-python .\apps\data_interface\examples\legacy-python\ai_control.py recharge
-python .\apps\data_interface\examples\legacy-python\ai_control.py start --port 8080
-python .\apps\data_interface\examples\legacy-python\ai_control.py smoke
+python .\ai_control.py recharge
+python .\ai_control.py start --port 8080
+python .\ai_control.py smoke
 ```
 
 完成后清理变量：

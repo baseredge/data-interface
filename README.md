@@ -1,16 +1,20 @@
 # 达塔接口 · Data Interface (量化高频全域行情网关与深度复盘系统)
 
-> 🌐 **官方门户与在线服务**：[https://dat.gt.tc](https://dat.gt.tc) ｜ ⚡ **实测常驻运行内存仅 ~5MB** ｜ 🎯 **支持 QMT / PTrade / vn.py / MQTT 生态**
+> 🌐 [官方网站](https://dat.gt.tc) ｜ 📦 [下载最新版](https://github.com/baseredge/data-interface/releases/latest) ｜ 📖 [使用文档](./docs/README.md)
 
 [![Official Website](https://img.shields.io/badge/Official%20Website-dat.gt.tc-blue?style=for-the-badge&logo=googlechrome&logoColor=white)](https://dat.gt.tc)
 [![Release](https://img.shields.io/github/v/release/baseredge/data-interface?color=blue&label=Latest%20Release&style=for-the-badge)](https://github.com/baseredge/data-interface/releases)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-brightgreen?style=for-the-badge)]()
-[![Memory Footprint](https://img.shields.io/badge/Memory%20Footprint-~5MB%20Resident-success?style=for-the-badge)]()
+
 [![Asset Coverage](https://img.shields.io/badge/Asset%20Coverage-Global%20Multi--Asset-blueviolet?style=for-the-badge)]()
 
-**达塔接口（Data Interface）** 是专为量化对冲基金、日内高频团队、策略研发人员打造的本地行情中继与微结构复盘引擎。基于现代 **C++23** 全异步零拷贝架构，抛弃了市面传统数据商繁琐的权限割裂与单点订阅限制。
+**达塔接口（Data Interface）** 为量化研究、盘中盯盘和盘后复盘提供实时行情、逐笔数据和历史数据查询。
 
-整套系统涵盖十套高度互补的专精引擎（**D1 ~ D204**），以**仅 ~5MB 的极低系统常驻开销**，提供从“全球全品种资产一键全推”到“3秒级上帝视角复盘”，再到“指定价位排单穿透”与“主力资金连续序列”的全链条量化军火库。
+### 🚀 v124 重大性能升级
+
+全面优化实时行情接收性能，大幅提升多股并发订阅效率，改善长时间运行稳定性，优化历史数据提取及跨平台兼容性。
+
+[查看各平台下载与更新说明](https://dat.gt.tc/download.html) · [D5 历史与竞价数据指南](./docs/d5_http_api.md)
 
 ---
 
@@ -154,11 +158,11 @@
 
 ---
 
-## 💻 极致性能与零持久化设计
+## 💻 支持平台
 
-- **实测常驻内存仅 ~5MB**：摒弃 Electron、Python 运行时动辄数百兆的资源开销，即便是 1核1G 的轻量云服务器亦可常年静默稳定运行。
-- **纯内存运行 (Zero-Persistence)**：采用纯内存环形缓冲区设计，**严禁向本地磁盘写入任何无用的网络缓存文件**，绿色轻量，永不产生磁盘碎片或数据残留。
-- **三平台绝对一致的原生控制台**：跨 Windows (Win32 GDI)、macOS (Cocoa)、Linux (GTK) 三端提供 100% 结构与逻辑一致的原生极简管理窗口，自带状态健康探针。
+- **Windows 和 macOS** 支持桌面登录、产品管理和积分查询。macOS 提供 Apple 芯片和 Intel 两个版本。
+- **Linux AMD64** 提供桌面版和无界面服务器版。两种版本都支持 D5 单股提取。
+- [三平台安装启动与自测](./docs/三平台安装启动与自测.md) · [服务器使用说明](./docs/无界面服务器与AI自动化操作.md)
 
 ---
 
@@ -168,8 +172,9 @@
 可直接在 [官方网站 (dat.gt.tc)](https://dat.gt.tc) 或 [GitHub Releases 页面](https://github.com/baseredge/data-interface/releases) 下载适合您操作系统的绿色免安装包（如 `data_interface_win_amd64.zip`）。
 
 解压后直接启动：
-- **Windows**: 双击 `data_interface.exe`
-- **Linux / macOS**: `./data_interface`
+- **Windows** 双击 `data_interface.exe`。
+- **macOS** 打开 DMG，将应用拖入“应用程序”后启动。
+- **Linux** 桌面版运行 `./data_interface`，无界面服务器版运行 `./data_interface_headless`。
 
 默认本地监听：
 - **业务数据服务端口**：`http://127.0.0.1:8080`
@@ -235,6 +240,7 @@ print(f"微结构复盘加载完成，共获取 {len(segments)} 个高精分段�
 | **`d204`** | WebSocket | **千档与即时双模**：3秒千档全深度盘口、免长连接 `once` 单次快照 | [d204_ws_api.md](./docs/d204_ws_api.md) |
 | **`d202`** | WebSocket | **早盘竞价快照**：9:15-9:25 集合竞价深度与开盘定式识别 | [d202_ws_api.md](./docs/d202_ws_api.md) |
 | **`d4`** | HTTP | **特征宽表引擎**：全品种池高速翻页、动态列裁剪、历史分时资金走势 | [d4_http_api.md](./docs/d4_http_api.md) |
+| **`d5`** | HTTP | 历史行情、单股提取与集合竞价回放 | [d5_http_api.md](./docs/d5_http_api.md) |
 | **`d6`** | HTTP / WS | **敏捷作战中枢**：盘口抢筹排行、板块异动信号、筹码分布、56个接口 | [d6_market_api.md](./docs/d6_market_api.md) |
 | **`d1`** | HTTP | **全景投研大底座**：128个开箱即用接口，基本面/研报/全市场指标/海外指数 | [d1_http_api.md](./docs/d1_http_api.md) |
 
@@ -245,8 +251,8 @@ print(f"微结构复盘加载完成，共获取 {len(segments)} 个高精分段�
 ### Q: 官方网站 (dat.gt.tc) 提供哪些服务？
 **A**: [https://dat.gt.tc](https://dat.gt.tc) 是本项目的官方服务门户。网站提供免安装的网页端 API 可视化调试控制台、最新多平台客户端高速下载、完整接口文档与示例合集包，以及账号与通道权限管理。
 
-### Q: 为什么实测内存占用仅约 5MB？对服务器性能有何要求？
-**A**: 本项目完全基于现代 C++23 编写，采用紧凑的数据结构、高效的无锁队列与就地内存解析，抛弃了一切冗余框架与重型解释器依赖。即便在最低配的 1核1G 云服务器上也能长期满负载稳定运行，CPU 与内存开销几乎可以忽略不计。
+### Linux 无界面版如何提取 D5 单股数据？
+登录并启动数据服务后，在 [D5 使用文档](./docs/d5_http_api.md) 中查看可用日期和证券清单，再按交易日和证券代码提取。建议在下载中心选择 Linux 服务器版。
 
 ### Q: 如何将本系统的深度行情与迅投 QMT / PTrade 交易结合？
 **A**: 在交易机器或内网启动本网关，策略脚本通过 WebSocket 连接本地 `8080` 端口订阅实时十档与逐笔推流，计算信号后直接调用 QMT (`xtquant`) 或 PTrade 的本地交易接口执行下单。将“极致的行情解析”与“券商原厂交易通道”分离，既能享受专业级盘口深度，又保留实盘交易的原生稳定性。

@@ -7,7 +7,7 @@
 3. 用 Python、PowerShell 或 JavaScript 翻页读取整个品种池；
 4. 在字段较多时正确处理不完整响应。
 
-D4 是本地 HTTP 接口。调用方只需要发送 HTTP 请求并解析 JSON，不需要处理内部连接和二进制细节。
+D4 是本地 HTTP 接口。发送 HTTP 请求即可获取 JSON 数据。
 
 ## 1. 开始前准备
 
@@ -659,22 +659,22 @@ for (const row of page.rows) {
 
 ## 9. 用户侧 Python GUI
 
-仓库提供了一个只读桌面展示程序：
+代码示例合集中包含只读桌面展示程序。
 
 ```text
-apps/data_interface/examples/legacy-python/d4_gui.py
+d4_gui.py
 ```
 
-它使用 Python 自带的 Tkinter，不需要安装第三方包。打开 PowerShell，在仓库根目录运行：
+它使用 Python 自带的 Tkinter，不需要安装第三方包。打开 PowerShell，在解压后的示例目录运行以下命令。
 
 ```powershell
-python apps/data_interface/examples/legacy-python/d4_gui.py
+python d4_gui.py
 ```
 
 如果本地端口不是 `8080`：
 
 ```powershell
-python apps/data_interface/examples/legacy-python/d4_gui.py --base-url http://127.0.0.1:你的端口
+python d4_gui.py --base-url http://127.0.0.1:你的端口
 ```
 
 GUI 提供：

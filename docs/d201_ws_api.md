@@ -128,11 +128,11 @@ finally:
 
 ### 2.4 直接运行仓库示例
 
-仓库已经提供多股票盘口示例：[`d201_buysell_batch_repro.py`](../../examples/legacy-python/d201_buysell_batch_repro.py)。它为每只股票建立一个连接，并把统计结果写入 JSON 文件：
+代码示例合集提供多股票盘口示例 `d201_buysell_batch_repro.py`。它为每只股票建立一个连接，并把统计结果写入 JSON 文件。请在解压后的示例目录运行。
 
 ```bash
 python -m pip install websocket-client
-python apps/data_interface/examples/legacy-python/d201_buysell_batch_repro.py --seconds 15
+python d201_buysell_batch_repro.py --seconds 15
 ```
 
 首次验证建议只运行 15 秒。确认 `收到行情的股票` 数量正常后，再调整股票列表和运行时间。
