@@ -1,6 +1,6 @@
 # D203 WebSocket 实时行情接口开发指南
 
-> **适用场景**：高频量化交易、短线主力资金监控、L2 逐笔委托与成交穿透、盘口队列还原与历史逐笔毫秒级复盘。
+> 适用于沪深 A 股逐笔委托、成交与撤单分析，以及盘口队列还原和历史回放。价格换算和时间精度见第 3 节，成交与撤单的区分方法见第 4.2 节。
 
 ---
 
@@ -27,15 +27,15 @@ ws://127.0.0.1:<ProxyPort>/d203
 
 ## 2. 请求指令与订阅协议
 
-连接建立后，客户端通过 WebSocket 发送 JSON 指令订阅或退订指定品种。支持发送**单个 JSON 对象**，或由多个完整命令对象组成的**批量 JSON 数组** `[{...}, {...}]`（可在同一条连接上一次性订阅多只标的、多种数据类型）。
+连接建立后，客户端通过 WebSocket 发送 JSON 指令订阅实时行情或进行单次查询。支持发送**单个 JSON 对象**，或由多个完整命令对象组成的**批量 JSON 数组** `[{...}, {...}]`（可在同一条连接上一次性订阅多只标的、多种数据类型）。
 
 ### 2.1 核心请求字段与指令支持矩阵
 
 | 字段名 | 类型 | 必填 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `type` | string | 是 | 数据类型：`entrust`（逐笔委托）、`trade`（逐笔成交）、`orderstat`（委买委卖挂单统计）、`fullqueue`（全息千档队列/全档深度队列）、`maintrade`（主力大单成交） |
+| `type` | string | 是 | `entrust`（逐笔委托）、`trade`（逐笔成交与撤单）、`orderstat`（委买委卖挂单统计）、`fullqueue`（全息千档队列）、`maintrade`（主力大单成交） |
 | `code` | string | 是 | 标的代码，格式为大写市场前缀 + 6位代码，如 `SH600519`、`SZ000001`、`BJ832000` |
-| `enable` | int | 是 | 操作类型：`1` = 实时持续推送，`0` = 退订释放，`2` = 单次/历史序列翻页查询（各数据类型支持的操作详见下表） |
+| `enable` | int | 是 | 操作类型：`1` = 实时持续推送，`2` = 单次/历史序列翻页查询（各数据类型支持的操作详见下表） |
 | `num` | int | 否 | 单批次推送或翻页最大记录条数（适用于 `entrust`、`trade`、`maintrade`；翻页时建议指定如 20、50） |
 | `startseq` | int | 否 | 起始序号/游标（适用于 `entrust`、`trade`；在 `enable: 2` 单次翻页时**必填**，用于精准回溯历史逐笔序列） |
 | `limit` | int | 否 | **返回档位深度限制**（**仅适用于 `fullqueue` 全息队列**；默认全量推送可达千档深度，亦可指定如 10、50 按需限制最大下发档位数） |
@@ -45,17 +45,20 @@ ws://127.0.0.1:<ProxyPort>/d203
 
 | `type` | 业务含义 | `enable` 允许取值 | 允许的可选参数 | 约束说明与防错提示 |
 | :--- | :--- | :---: | :--- | :--- |
-| **`entrust`** | 逐笔委托（含撤单） | `1`（推送）, `0`（退订）, `2`（翻页） | `num`, `startseq`, `cond` | `enable: 2` 历史回溯翻页时必须提供 `startseq`；支持 `cond` 条件过滤。 |
-| **`trade`** | 逐笔成交 | `1`（推送）, `0`（退订）, `2`（翻页） | `num`, `startseq` | `enable: 2` 历史回溯翻页时必须提供 `startseq`。 |
+| **`entrust`** | 逐笔委托（含撤单） | `1`（推送）, `2`（翻页） | `num`, `startseq`, `cond` | `enable: 2` 历史回溯翻页时必须提供 `startseq`；支持 `cond` 条件过滤。 |
+| **`trade`** | 逐笔成交与撤单 | `1`（推送）, `2`（翻页） | `num`, `startseq` | `enable: 2` 历史回溯翻页时必须提供 `startseq`。 |
 | **`fullqueue`** | **全息千档队列** | `1`（实时推送） | `limit` | **原生千档全档位深度**；仅接受 `limit` 限制档位数；不可传入 `num`、`startseq` 或 `cond`。 |
 | **`orderstat`** | 委买委卖瞬时统计 | `1`（实时推送） | 无 | 仅接受 `code`, `marketid`, `enable`；不可传入 `num`、`limit` 等额外参数。 |
 | **`maintrade`** | 主力大单成交 | `1`（推送）, `2`（单次） | `num`, `tradeno`, `reqtype`, `sortfield`, `sorttype`, `begindex`, `endindex` | 专项大额撮合成交流水通道。 |
 
 ### 2.2 基础请求示例
 
-#### 实时流式订阅（逐笔成交与委托）
+#### 实时流式订阅（以下两条指令分别发送）
 ```json
 {"type":"trade","code":"SH600519","enable":1,"num":50}
+```
+
+```json
 {"type":"entrust","code":"SH600519","enable":1,"num":50}
 ```
 
@@ -68,9 +71,12 @@ ws://127.0.0.1:<ProxyPort>/d203
 ]
 ```
 
-#### 实时订阅全息千档队列（默认全量千档或指定档位）
+#### 实时订阅全息千档队列（以下两种方式任选其一）
 ```json
 {"type":"fullqueue","code":"SH600519","enable":1}
+```
+
+```json
 {"type":"fullqueue","code":"SH600519","enable":1,"limit":50}
 ```
 
@@ -84,11 +90,14 @@ ws://127.0.0.1:<ProxyPort>/d203
 {"type":"entrust","code":"SH600519","enable":2,"startseq":100001,"num":50}
 ```
 
-#### 退订指定标的
-```json
-{"type":"trade","code":"SH600519","enable":0}
-{"type":"entrust","code":"SH600519","enable":0}
-```
+#### 调整订阅与断流恢复（v125 起）
+
+- 同一连接可继续订阅新标的或新类型，也可用 `enable=2` 单次查询，不影响实时订阅。
+- 对同一标的、同一类型重复发送相同的订阅，只有一份推送。修改参数（例如 `num` 或 `limit`）或发送 `enable=0` 在线退订会返回 `400`，原订阅继续。要减少订阅或修改参数，请先关闭旧 WebSocket，再按需建立连接，重新发送所有需要的订阅。
+- 有活动订阅时，行情断流后可能收到 `action=system` 的通知。收到 `event=reconnecting` 后请暂停发送请求，恢复期间新请求会返回 `503`。收到 `event=reconnected` 后可继续请求，无需重发原订阅。恢复不保证补齐断流期间的数据。
+- 没有活动订阅时，断流后不会自动恢复。若 WebSocket 已断开，新连接需要重新订阅。
+- 收到带有 `clear=true` 的 `fullqueue` 更新时，先清空该标的原有的买卖两侧队列，再合并这条消息。单档上的 `is_full=true` 只覆盖对应方向和价位。
+- 只需首包时，可将多只标的合并为一批订阅，收齐后关闭连接。用 `type`、`action` 和 `symbol` 识别行情。行情里的 `code` 是证券代码，`name` 可省略。遇到 `429` 时建议暂停新建连接 60 秒，再按需重试。
 
 ### 2.3 高级条件过滤（`cond` 参数）
 
@@ -118,27 +127,49 @@ ws://127.0.0.1:<ProxyPort>/d203
 
 ## 3. 响应报文与数据结构
 
-所有服务端响应均采用统一的 `ts + list` 外壳包装：
+响应包含外层时间戳 `ts` 和消息列表 `list`。下面是一条深市 A 股成交消息。
+
 ```json
 {
-  "ts": 1790061785169,
+  "ts": 1792545900122,
   "list": [
     {
       "action": "push",
-      "type": "entrust",
-      "symbol": "SH600519",
-      "code": "600519",
-      "market_id": 1,
-      "rows": [ ... ]
+      "type": "trade",
+      "symbol": "SZ000001",
+      "code": "000001",
+      "market_id": 0,
+      "precise": 2,
+      "unit": 100,
+      "rows": [
+        {"time": 92500, "trade_no": 398772, "price": 1144, "volume": 100, "buy_no": 2430, "sell_no": 1415}
+      ]
     }
   ]
 }
 ```
-- `ts`：服务端毫秒级时间戳；
-- `list`：行情或控制结果项列表。各数据类型在列表项内部采用针对性的结构承载：
-  - **`entrust` / `trade` / `maintrade`**：包含单笔流水数组 `rows`；
-  - **`fullqueue`（全息千档队列）**：包含买卖双向各价位深度排队数组 `buy` 与 `sell`（非 `rows`）；
-  - **`orderstat`（委托统计）**：包含当前在册挂单的加权均价与总量金额指标，以及最优买一/卖一单档队列明细。
+
+- `ts` 是本地代理生成该消息包时的 Unix 毫秒时间戳，同一包内的多条记录共用一个值。
+- `list[]` 中每项对应一个标的或一条控制消息。`entrust`、`trade`、`maintrade` 的逐笔记录在 `rows[]` 中。`fullqueue` 使用 `buy` 和 `sell` 数组，`orderstat` 提供挂单汇总及可选的买一、卖一队列。
+
+### 沪深 A 股的价格、数量与时间
+
+| 字段 | 沪市 A 股（`SH`） | 深市 A 股（`SZ`） |
+| :--- | :--- | :--- |
+| `list[].market_id` | `1` | `0` |
+| `list[].precise` | 通常为 `2`，整数价格除以 100 | 通常为 `2`，整数价格除以 100 |
+| `rows[].volume` | 股 | 股 |
+| `entrust` / `trade` 的 `rows[].time` | `HHMMSS`，精确到秒 | `HHMMSS`，精确到秒 |
+| `trade` 中的无价单边记录 | 买单或卖单撤销，见第 4.2 节 | 买单或卖单撤销，见第 4.2 节 |
+
+**价格和成交额**　从当前 `list[]` 项读取 `precise`，它与 `rows` 同级。每股价格（元）为 `price / (10 ** precise)`。`trade` 可以省略 `amount`。先按第 4.2 节识别真实成交，再用 `price * volume / (10 ** precise)` 计算成交金额（元）。`volume` 已按股计，`unit=100` 表示交易单位，计算时无需再乘 100。
+
+| 示例 | `precise` | `price` | `volume`（股） | 成交价（元） | 成交金额（元） |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 沪市 `SH600519` | 2 | 133188 | 200 | 1,331.88 | 266,376.00 |
+| 深市 `SZ000001` | 2 | 1144 | 100 | 11.44 | 1,144.00 |
+
+**时间精度**　`time` 是日内时间整数。5 位值左侧补 0 后按 6 位解析，例如 `93005` 表示 09:30:05，`112959` 表示 11:29:59。当前 D203 的沪深 A 股 `entrust` 和 `trade` 未提供交易所原始毫秒时间，不能用 `ts` 的后三位补齐，也不能从同秒内的顺序反推出毫秒。
 
 ---
 
@@ -162,6 +193,9 @@ ws://127.0.0.1:<ProxyPort>/d203
 >    - **开发者排查提示**：若在 09:15 – 09:24 期间订阅沪市标的发现未收到逐笔委托推送，此为**上交所官方规则机制的物理固有表现**，属完全正常现象；09:25:00 将瞬间涌入早盘全量委托，09:30:00 连续竞价开始后恢复常规的逐笔实时推送。
 
 #### 响应结构示例
+
+以下两行展示同一笔卖单从排队到全撤的状态变化，实际可分包到达。两行的 `time` 都是原申报时间，撤单时间见第 4.2 节第一行。
+
 ```json
 {
   "action": "push",
@@ -169,6 +203,8 @@ ws://127.0.0.1:<ProxyPort>/d203
   "symbol": "SH600519",
   "code": "600519",
   "market_id": 1,
+  "precise": 2,
+  "unit": 100,
   "total_num": 2,
   "statistics": {
     "buy_volume": 12890500,
@@ -186,25 +222,25 @@ ws://127.0.0.1:<ProxyPort>/d203
   },
   "rows": [
     {
-      "time": 93001230,
+      "time": 93001,
       "seq": 102401,
-      "order_no": 589214,
-      "price": 1650000,
+      "order_no": 589314,
+      "price": 165000,
       "volume": 2000,
       "direction": 1,
-      "status": 0,
-      "order_mmp": 1,
+      "status": 1,
+      "order_mmp": 5,
       "volume_code": 2
     },
     {
-      "time": 93002500,
-      "seq": 102402,
-      "order_no": 589214,
-      "price": 1650000,
+      "time": 93001,
+      "seq": 102401,
+      "order_no": 589314,
+      "price": 165000,
       "volume": 2000,
       "direction": 1,
       "status": 4,
-      "order_mmp": 1,
+      "order_mmp": 5,
       "volume_code": 2
     }
   ]
@@ -215,10 +251,10 @@ ws://127.0.0.1:<ProxyPort>/d203
 
 | 字段名 | 类型 | 说明 |
 | :--- | :--- | :--- |
-| `time` | int | 委托申报时间，格式为 `HHMMSSmmm` 原生整数（如 `93001230` 表示 09:30:01.230） |
-| `seq` | int | 单日逐笔全局自增序号，按时间绝对递增 |
-| `order_no` | int | **委托单号**（交易所原始订单编号，可用于全生命周期跟踪） |
-| `price` | int | 委托价格（原生整型，如 1650000 表示 1650.00 元） |
+| `time` | int | 原委托申报时间，秒级 `HHMMSS`。同一委托更新为撤单状态时可以保留原申报时间，撤单事件时间见 `trade` |
+| `seq` | int | 记录序号，不能用作毫秒时间 |
+| `order_no` | int | 委托单号，在同一交易日、同一标的内与 `trade` 的 `buy_no` 或 `sell_no` 关联 |
+| `price` | int | 原委托价码。`precise=2` 时，`165000` 表示 1,650.00 元。委托撤销后仍可带原申报价 |
 | `volume` | int | 委托股数（单位：股） |
 | `direction` | int | **买卖方向**：`0` = 买入（字段缺省时默认代表 0），`1` = 卖出 |
 | `status` | int | **委托状态代码**（`0`=新增申报, `1`=挂单排队, `2`=部分成交, `3`=部分撤单, `4`=全部撤单, `5`=全部成交；字段缺省时默认代表 0，详见下表） |
@@ -275,11 +311,27 @@ ws://127.0.0.1:<ProxyPort>/d203
 
 ---
 
-### 4.2 逐笔成交 (`trade`)
+### 4.2 逐笔成交与撤单 (`trade`)
 
-记录交易所撮合引擎完成的每一笔真实成交细节，包含买卖双方原始委托编号及主动成交意图。
+沪市和深市 A 股的 `trade.rows[]` 都可能包含撤单。**先区分事件类型，再统计成交量和成交金额。** 下表只适用于 `trade`，不能用来判断 `entrust` 中的市价申报或撤单状态。
+
+#### 识别真实成交与单边撤单
+
+有效单号是大于 0 的整数。下表前三类均要求 `volume > 0`。
+
+| 记录类型 | `price` | `buy_no` | `sell_no` | 统计方式 |
+| :--- | :--- | :--- | :--- | :--- |
+| 真实成交 | 大于 0 | 有效 | 有效 | 按 `volume` 计入成交股数，按第 3 节计算成交额 |
+| 买方撤单 | 缺省或 0 | 有效 | 缺省或 0 | `volume` 为本次买单撤销股数 |
+| 卖方撤单 | 缺省或 0 | 缺省或 0 | 有效 | `volume` 为本次卖单撤销股数 |
+| 待核验 | 其他组合，或数量缺省、非正 | — | — | 单独记录，暂不计入成交或撤单 |
+
+撤单也可带 `trade_no`。仅凭 `price` 或 `amount` 缺省、`active_flag` 的取值或有无流水号，都不足以判定事件类型。统计成交额、成交量、成交量加权均价（VWAP）和主动买卖资金流时，只使用真实成交。
 
 #### 响应结构示例
+
+以下三行依次为卖方撤单、买方撤单和真实成交。只有最后一行计入成交，成交额为 1,650.00 × 500 = 825,000.00 元。
+
 ```json
 {
   "action": "push",
@@ -287,21 +339,24 @@ ws://127.0.0.1:<ProxyPort>/d203
   "symbol": "SH600519",
   "code": "600519",
   "market_id": 1,
+  "precise": 2,
+  "unit": 100,
   "rows": [
+    {"time": 93002, "trade_no": 91821, "volume": 2000, "sell_no": 589314},
+    {"time": 93003, "trade_no": 91822, "volume": 100, "buy_no": 589213},
     {
-      "time": 93005120,
+      "time": 93005,
       "seq": 182390,
       "trade_no": 91823,
-      "price": 1650000,
+      "price": 165000,
       "volume": 500,
-      "amount": 825000,
-      "active_flag": 1,
+      "active_flag": 0,
       "buy_no": 589215,
       "buy_volume": 500,
       "buy_status": 5,
       "buy_volume_code": 3,
-      "sell_no": 589110,
-      "sell_volume": 500,
+      "sell_no": 589310,
+      "sell_volume": 1200,
       "sell_status": 2,
       "sell_volume_code": 3,
       "volume_code": 3
@@ -310,30 +365,32 @@ ws://127.0.0.1:<ProxyPort>/d203
 }
 ```
 
+**关联委托时按单号核对**　第一行的 `sell_no=589314` 对应第 4.1 节的 `entrust.rows[].order_no`。该单于 09:30:01 申报，09:30:02 撤销。`entrust` 更新为 `status=4` 时仍可保留申报时间和原委托价格。两条记录描述同一次撤单，统计撤单量时只计一次。买单使用 `buy_no` 关联，匹配范围限定在同一交易日和同一标的。
+
 #### `rows` 字段定义与数据字典
 
 | 字段名 | 类型 | 说明 |
 | :--- | :--- | :--- |
-| `time` | int | 撮合成交时间（原生整型 `HHMMSS` 秒级，如 `93005` 代表 09:30:05） |
-| `seq` | int | 分包/批次序号（批次内排序索引） |
-| `trade_no` | int | **成交流水号（业务唯一主键，全日全局单调自增）** |
-| `price` | int | 撮合成交价格（原生整数） |
-| `volume` | int | 成交数量（股） |
-| `amount` | int | 成交金额（元，部分品种可能省略由价格与数量推算） |
-| `active_flag` | int | **主动买卖标志**：`0` = **主动买入（外盘，买方较晚委托并主动吃单；字段缺省时无条件代表 0）**；`1` = **主动卖出（内盘，卖方较晚委托并主动吃单）**；详见下方主动方向判定说明 |
-| `buy_no` | int | **买方原始委托单号**（可与 `entrust.order_no` 关联） |
-| `buy_volume` | int | 本次成交对应买方撮合数量 |
-| `buy_status` | int | **买方委托在此次撮合后的状态**（包含基础状态 `1, 2, 4` 与执行状态 `10, 11, 13, 14, 15`，详见下表） |
-| `buy_volume_code` | int | 买方单据体量级别（`1`=超大单，`2`=大单，`3`=中单，`4`=小单） |
-| `sell_no` | int | **卖方原始委托单号**（可与 `entrust.order_no` 关联） |
-| `sell_volume` | int | 本次成交对应卖方撮合数量 |
-| `sell_status` | int | **卖方委托在此次撮合后的状态**（含义同买方，详见下表） |
-| `sell_volume_code` | int | 卖方单据体量级别（同上） |
-| `volume_code` | int | 本笔撮合成交的综合体量级别 |
+| `time` | int | 成交或撤单事件时间，秒级 `HHMMSS`，如 `93005` 表示 09:30:05 |
+| `seq` | int | 记录序号，可能省略 |
+| `trade_no` | int | 逐笔事件流水号，成交和撤单都可出现 |
+| `price` | int | 成交价码，除以 `10 ** precise` 换算为元。撤单时通常缺省 |
+| `volume` | int | 本次成交股数或本次撤销股数，按事件类型解释 |
+| `amount` | int | 可选金额字段。沪深 A 股成交额（元）可按 `price * volume / (10 ** precise)` 计算，撤单不计成交额 |
+| `active_flag` | int | 仅对真实成交解析主动方向。`0` 或缺省为主动买入，`1` 为主动卖出 |
+| `buy_no` | int | 买方委托单号。卖方撤单时缺省或为 0 |
+| `buy_volume` | int | 买方关联委托量，可能大于本次成交量 |
+| `buy_status` | int | 买方委托状态，详见下表 |
+| `buy_volume_code` | int | 买方单据体量级别，详见第 4.1 节 |
+| `sell_no` | int | 卖方委托单号。买方撤单时缺省或为 0 |
+| `sell_volume` | int | 卖方关联委托量，可能大于本次成交量 |
+| `sell_status` | int | 卖方委托状态，详见下表 |
+| `sell_volume_code` | int | 卖方单据体量级别，详见第 4.1 节 |
+| `volume_code` | int | 本笔事件的体量级别 |
 
 #### ⭐️ 重点：逐笔成交委托状态码 (`buy_status` / `sell_status`) 对照表
 
-逐笔成交下发的 `buy_status` 与 `sell_status` 反映了该笔订单在撮合发生的瞬间所处的生命周期与执行角色（由低位基础状态码 `0~5` 与撮合执行状态标志 `+10` 构成）：
+`buy_status` 和 `sell_status` 描述关联委托的状态，可能缺省。判断本行是否发生撮合时，使用本节开头的事件分类表。
 
 | 状态码 | 对应基础状态 | 撮合微观行为说明 | 订单盘口队列去向 |
 | :---: | :---: | :--- | :--- |
@@ -344,25 +401,11 @@ ws://127.0.0.1:<ProxyPort>/d203
 | **`13`** | 3+10 | **撮合伴随部分撤单/自动废单** | 扣除撤单部分 |
 | **`5`** / **`15`** | 5 (全部成交) | **全部成交完结（终态）**：整笔订单在本次撮合后剩余量为 0，生命周期完全终结 | **从盘口队列彻底移除** |
 
-> **量化策略订单生命周期判定：**
-> - **终态过滤（从盘口深度缓存中移除订单）**：判断 `status == 5 || status == 15`（全部成交完结）或 `status == 4 || status == 14`（全额撤单）；
-> - **排队更新（更新盘口深度缓存中的未成交余量）**：判断 `status == 2`（部分成交，剩余挂单量 = 原始委托量 - 累计成交量）。
+#### 主动买卖方向 (`active_flag`)
 
-#### ⭐️ 重点：主动买卖方向 (`active_flag`) 判定原理与微观跳价说明
+先排除撤单和待核验记录。真实成交中，`active_flag=0` 或字段缺省按主动买入处理，`active_flag=1` 按主动卖出处理。遇到其他值时保留原值，暂不归入任一方向。不要用相邻成交价的涨跌推断主动方向。
 
-1. **默认值规范**：
-   在 JSON 响应中，若 `active_flag` 字段缺省未出现，默认代表 `0`（主动买入 / 外盘）；显式出现 `1` 时代表主动卖出（内盘）。
-2. **撮合时序判定（第一性原理）**：
-   主动买卖方向完全基于交易所撮合引擎中订单进入队列的**到达时序**确定，绝非基于价格变动（Tick Rule）进行事后反推：
-   - 每条成交记录均携带买方单号 `buy_no` 与卖方单号 `sell_no`；
-   - **`buy_no > sell_no`**：买方到达较晚，主动击打先挂单的卖方（Taker 为买方），系统推送 **`0`（主买/外盘）**；
-   - **`sell_no > buy_no`**：卖方到达较晚，主动击打先挂单的买方（Taker 为卖方），系统推送 **`1`（主卖/内盘）**。
-3. **价格上涨但 `flag=1` 的微观结构解析**：
-   在盘口买方抬高申报或跳价时，会出现“成交价较前一笔上涨但仍标记为主动卖出”的正常现象：
-   - 例如：上一笔成交价为 100.00 元；随后买方在 100.05 元挂入新的高价限价买单（Maker，先入队，`buy_no` 较小）；紧接着激进卖方下单（Taker，后入队，`sell_no` 较大）以 100.05 元或市价直接吃掉该买单。此时成交价为 100.05 元（相对上一笔上涨了 0.05 元），但发起主动吃单行为的是卖方，因此系统准确标记为 `flag=1`。
-   - **策略建议**：高频量化中切勿使用相邻两笔价格涨跌反推主动方向，以订单号到达时序确定的 `active_flag` 才是真实撮合事实。
-
-> **实战技巧**：通过 `trade` 中的 `buy_no` 与 `sell_no` 向上追溯 `entrust` 委托单，可以精确还原大资金是在被动挂单等待对手盘吞噬，还是在主动扫盘吃单！
+若需还原排队余量，按第 4.4 节的 `fullqueue` 快照和增量合并。
 
 ---
 
@@ -382,38 +425,39 @@ ws://127.0.0.1:<ProxyPort>/d203
   "symbol": "SH600519",
   "code": "600519",
   "market_id": 1,
-  "buy_avg_price": 1649800,
+  "precise": 2,
+  "buy_avg_price": 164980,
   "buy_volume": 12890500,
   "buy_order_count": 8920,
   "buy_num": 5600,
   "buy_amount": 21266746900,
-  "sell_avg_price": 1650300,
+  "sell_avg_price": 165030,
   "sell_volume": 15402100,
   "sell_order_count": 9410,
   "sell_num": 6120,
   "sell_amount": 25418085630,
   "buy": {
-    "price": 1650000,
+    "price": 165000,
     "volume": 20000,
-    "big_sum_volume": 10000,
-    "order_count": 8,
+    "big_sum_volume": 20000,
+    "order_count": 1,
     "flags": 0,
     "direction": 1,
     "is_full": true,
     "operations": [
-      {"order_no": 589214, "volume": 2000, "trade_volume": 0, "status": 0, "flags": 0}
+      {"order_no": 589214, "volume": 20000, "trade_volume": 0, "status": 1, "flags": 0}
     ]
   },
   "sell": {
-    "price": 1650100,
+    "price": 165010,
     "volume": 15000,
-    "big_sum_volume": 8000,
-    "order_count": 5,
+    "big_sum_volume": 15000,
+    "order_count": 1,
     "flags": 0,
     "direction": 2,
     "is_full": true,
     "operations": [
-      {"order_no": 589220, "volume": 3000, "trade_volume": 0, "status": 0, "flags": 0}
+      {"order_no": 589220, "volume": 15000, "trade_volume": 0, "status": 1, "flags": 0}
     ]
   }
 }
@@ -449,12 +493,13 @@ ws://127.0.0.1:<ProxyPort>/d203
   "symbol": "SH600519",
   "code": "600519",
   "market_id": 1,
+  "precise": 2,
   "buy": [
     {
-      "price": 1650000,
+      "price": 165000,
       "volume": 25000,
-      "big_sum_volume": 15000,
-      "order_count": 6,
+      "big_sum_volume": 20000,
+      "order_count": 2,
       "direction": 1,
       "is_full": true,
       "flags": 0,
@@ -463,14 +508,14 @@ ws://127.0.0.1:<ProxyPort>/d203
           "order_no": 589214,
           "volume": 5000,
           "trade_volume": 0,
-          "status": 0,
+          "status": 1,
           "flags": 0
         },
         {
           "order_no": 589218,
-          "volume": 20000,
-          "trade_volume": 0,
-          "status": 0,
+          "volume": 22000,
+          "trade_volume": 2000,
+          "status": 2,
           "flags": 0
         }
       ]
@@ -478,10 +523,10 @@ ws://127.0.0.1:<ProxyPort>/d203
   ],
   "sell": [
     {
-      "price": 1650200,
-      "volume": 12000,
+      "price": 165020,
+      "volume": 10000,
       "big_sum_volume": 10000,
-      "order_count": 3,
+      "order_count": 1,
       "direction": 2,
       "is_full": true,
       "flags": 0,
@@ -490,7 +535,7 @@ ws://127.0.0.1:<ProxyPort>/d203
           "order_no": 589110,
           "volume": 10000,
           "trade_volume": 0,
-          "status": 0,
+          "status": 1,
           "flags": 0
         }
       ]
@@ -508,32 +553,59 @@ ws://127.0.0.1:<ProxyPort>/d203
 | `big_sum_volume` | int | 该档位大单（大额委托）排队汇总股数 |
 | `order_count` | int | 该档位在册排队委托订单总笔数 |
 | `direction` | int | **队列买卖方向**：`1` = 买方队列，`2` = 卖方队列 |
-| `is_full` | bool | **刷新模式**：`true` = 全景快照刷新（直接覆盖/重置本地该价位）；`false` = 增量队列变动 |
+| `is_full` | bool | `true` 表示该价位的完整快照，`false` 或缺省表示增量更新 |
 | `flags` | int | 档位业务标记位 |
-| `operations` | object[] | 该价位当前挂接的订单排队明细事件数组（结构详见下表） |
+| `operations` | object[] | 该价位的订单明细。增量只列出变动事件，数组长度不能当作在册笔数 |
 
 #### 订单排队明细（`operations[]`）字段定义
 
 | 字段名 | 类型 | 说明 |
 | :--- | :--- | :--- |
-| `order_no` | int | **排队的交易所原始委托单号**（可与 `entrust.order_no` 关联穿透追踪） |
-| `volume` | int | 该笔订单当前排队剩余股数（增量更新时若为 0 代表该单彻底退出队列） |
-| `trade_volume` | int | 该笔订单已撮合成交股数 |
-| `status` | int | **排队变动状态**：`0` = 挂单排队（新单进入），`1` = 撮合成交移除，`2` = 部分成交（继续排队），`3` = 撤单移除 |
+| `order_no` | int | 交易所原始委托单号，可关联同一标的的 `entrust.rows[].order_no` |
+| `volume` | int | 该笔订单的原委托股数。全撤、全成时仍可能为正数 |
+| `trade_volume` | int | 该笔订单的累计成交股数，缺省为 0 |
+| `status` | int | 委托状态。**`4` 表示全部撤单，`5` 表示全部成交**，两者均应移除该笔订单 |
 | `flags` | int | 排队条目业务标记位 |
 
-#### ⭐️ 重点：本地全息队列维护算法（快照与增量合并原则）
+#### 排队状态与本地处理（`operations[].status`）
 
-为保证客户端千档全景账簿与交易所毫秒级同步，建议客户端采取以下状态机维护队列：
-1. **快照覆盖 (`is_full == true`)**：
-   - 表明服务端下发该价位的完整基准镜像。直接过滤保留 `volume > 0` 的订单替换本地该价位明细；
-   - 若某价位 `volume == 0` 或 `order_count == 0` 且 `operations` 为空，说明该价位已无任何在册挂单，直接从本地深度表中剔除该价位。
-2. **增量更新 (`is_full == false`)**：
-   - 遍历 `operations`：若 `status in (1, 3)` 或 `volume == 0`，则在本地该价位排队队列中查找匹配的 `order_no` 并将其删除；
-   - 若 `status == 2`（部分成交）或新进入排队，更新该 `order_no` 对应的 `volume`（剩余挂单量）与 `trade_volume`（累计成交量）。
-3. **盘口展现与排序**：
-   - 买方队列（`buy`）按价格从高到低降序排序（买一、买二……买千档）；
-   - 卖方队列（`sell`）按价格从低到高升序排序（卖一、卖二……卖千档）。
+| 状态码 | 含义 | 本地队列操作 |
+| :---: | :--- | :--- |
+| `0` | 新增申报（兼容处理） | 有剩余量时加入或更新 |
+| `1` | 挂单排队 | 保留在队订单，新单追加至队尾 |
+| `2` | 部分成交 | 按累计成交量更新剩余量，保留原排队位置 |
+| `3` | 撤单移除（兼容处理） | 移除该单 |
+| **`4`** | **全部撤单（全撤）** | **移除该单，即使 `volume > 0`** |
+| `5` | 全部成交（全成） | 移除该单 |
+
+先判断状态。对于仍在队的订单，剩余股数为 `max(volume - trade_volume, 0)`，余量为 0 时移除。重复收到相同的累计成交量时，不要再次扣减。**价位层的 `volume` 已是整档剩余量**，可直接使用。
+
+#### 全撤增量示例
+
+接上面的买盘快照，价位 `165000` 原有两笔订单。收到以下增量后，只删除 `589214`，保留 `589218`。后者原委托 22,000 股，已成交 2,000 股，因此该档剩余 1 笔、20,000 股。
+
+```json
+{
+  "action": "push",
+  "type": "fullqueue",
+  "symbol": "SH600519",
+  "precise": 2,
+  "buy": [{
+    "price": 165000,
+    "volume": 20000,
+    "order_count": 1,
+    "is_full": false,
+    "operations": [{"order_no": 589214, "volume": 5000, "status": 4}]
+  }]
+}
+```
+
+#### 快照与增量合并
+
+1. 按标的、买卖方向、价位分别维护队列。`is_full=true` 时用该档快照替换旧明细，只保留仍在队且有余量的订单。空快照清除该档。
+2. `is_full=false` 或缺省时，按推送顺序对每笔 `order_no` 执行上表操作。未涉及的订单和档位保持不变，重复移除已离队的单号可忽略。
+3. 有完整明细时，可按在队订单数和剩余股数之和重算档位汇总，最后一笔离队后清除该档。明细不完整时优先使用价位层的 `order_count` 和 `volume`。若没有明细变动且档位总量或笔数明确为 0，清除该档。
+4. 买盘按价格从高到低排列，卖盘按价格从低到高排列。
 
 ---
 
@@ -549,12 +621,13 @@ ws://127.0.0.1:<ProxyPort>/d203
   "symbol": "SH600519",
   "code": "600519",
   "market_id": 1,
+  "precise": 2,
   "total_num": 1,
   "rows": [
     {
-      "time": 93015000,
+      "time": 93015,
       "trade_no": 120560,
-      "price": 1650000,
+      "price": 165000,
       "volume": 50000,
       "amount": 82500000,
       "active_flag": 0
@@ -583,8 +656,8 @@ ws://127.0.0.1:<ProxyPort>/d203
 2. **数据接口边界**：
    本接口严格透传交易所下发的原始委托与成交流水，不存在也不伪造任何“原生隐藏量字段”。量化策略对冰山订单应作为**“行为特征识别（疑似隐藏量）”**。
 3. **推荐识别方法**：
-   - **盘口吃完快速回填（Queue Refill）**：某核心买卖档位或某一固定价位挂单被大单连续吃掉后，极短时间窗口（如数十至数百毫秒）内有新委托（`entrust`）迅速申报并补齐相同或近似规模的委托量；
-   - **累计成交远超初始挂单量**：在 `trade` 记录中，针对该固定价位的连续成交总量大幅超过该价位最初挂出的在册委托深度；
+   - **盘口吃完快速回填（Queue Refill）**　观察同一价位成交后，是否很快有数量相近的新委托补入。`entrust.time` 和 `trade.time` 仅精确到秒，无法据此测量毫秒级回填间隔。
+   - **累计成交远超初始挂单量**　按第 4.2 节筛选真实成交后，比较同一价位的累计成交量与最初挂单量。
    - **委托特征聚集性**：连续多次补单在单笔委托数量（`volume`）、体量分级（`volume_code`）上呈现高度统计一致性。
 
 ---
@@ -602,7 +675,7 @@ ws://127.0.0.1:<ProxyPort>/d203
 
 ## 6. 端到端 Python 开发实战范例
 
-以下是基于 Python `websocket-client` 编写的完整独立量化接收程序，包含**实时连接、逐笔委托/成交订阅、撤单状态（全撤/部撤）判断及大单主动买入过滤**：
+以下程序使用 `websocket-client` 订阅沪深 A 股的委托、成交、队列与挂单统计。`classify_trade` 区分撮合与撤单，只有真实成交进入金额和主动方向计算。示例用 `Decimal` 保留小数精度。
 
 ```python
 #!/usr/bin/env python3
@@ -613,8 +686,8 @@ D203 WebSocket 极速逐笔行情接收客户端
 """
 
 import json
-import threading
-import time
+from decimal import Decimal
+
 import websocket
 
 # 本机 data_interface 代理端口（默认 8080）
@@ -622,10 +695,18 @@ WS_URL = "ws://127.0.0.1:8080/d203"
 TARGET_STOCK = "SH600519"  # 目标标的: 贵州茅台
 
 
-def format_time(t_val):
-    """格式化 HHMMSSmmm 时间整型为可读字符串"""
-    s = str(t_val).zfill(9)
-    return f"{s[0:2]}:{s[2:4]}:{s[4:6]}.{s[6:9]}"
+def format_time(value):
+    """将 5 位或 6 位的 HHMMSS 整数转为秒级时间。"""
+    s = str(value)
+    if len(s) not in (5, 6) or not s.isdigit():
+        return "—"
+    s = s.zfill(6)
+    return f"{s[:2]}:{s[2:4]}:{s[4:6]}"
+
+
+def price_yuan(raw_price, precise):
+    return Decimal(raw_price) / (10 ** precise)
+
 
 
 def format_mmp(mmp):
@@ -650,11 +731,11 @@ def format_vol_code(vc):
     return {1: "超大单", 2: "大单", 3: "中单", 4: "小单"}.get(vc, "—")
 
 
-def parse_entrust(stock_code, row):
-    """解析逐笔委托与撤单状态"""
-    time_str = format_time(row.get("time", 0))
+def parse_entrust(stock_code, row, precise):
+    """撤单状态仍可带原委托的时间和价格。"""
+    time_str = format_time(row.get("time"))
     order_no = row.get("order_no", 0)
-    price = row.get("price", 0) / 1000.0  # 假设为厘/毫转换，具体依标的整数位
+    price = price_yuan(row["price"], precise) if "price" in row else "—"
     vol = row.get("volume", 0)
     direction = "卖出" if row.get("direction") == 1 else "买入"
     status = row.get("status", 0)
@@ -671,63 +752,79 @@ def parse_entrust(stock_code, row):
         5: "全部成交"
     }.get(status, f"状态({status})")
 
-    # 重点高亮撤单记录
-    if status in (3, 4):
-        print(f"[委托撤单] {time_str} | 标的:{stock_code} | 单号:{order_no} | {direction} | 档位:{mmp_str} | 级别:{vc_str} | 价格:{price:.2f} | 数量:{vol}股 | 状态:{status_desc}")
-    else:
-        # 常规挂单（如需精简日志可注释）
-        print(f"[委托挂单] {time_str} | 标的:{stock_code} | 单号:{order_no} | {direction} | 档位:{mmp_str} | 级别:{vc_str} | 价格:{price:.2f} | 数量:{vol}股 | 状态:{status_desc}")
+    print(f"[委托] {stock_code} 申报时间 {time_str} | 单号 {order_no} | {direction} | "
+          f"档位 {mmp_str} | 级别 {vc_str} | 委托价 {price} | 申报 {vol} 股 | {status_desc}")
 
 
-def parse_trade(stock_code, row):
-    """解析逐笔成交与主力买卖方向"""
-    time_str = format_time(row.get("time", 0))
-    trade_no = row.get("trade_no", 0)
-    price = row.get("price", 0) / 1000.0
-    vol = row.get("volume", 0)
-    active = row.get("active_flag", 0)
-
-    # 主动方向
-    act_str = {
-        0: "🔴 主动买入(外盘)",
-        1: "🟢 主动卖出(内盘)"
-    }.get(active, "未知")
-
+def classify_trade(row):
+    """仅用于 trade.rows[]。缺省的价格或单号按 0 参与判断。"""
+    price = row.get("price", 0)
+    volume = row.get("volume", 0)
     buy_no = row.get("buy_no", 0)
     sell_no = row.get("sell_no", 0)
-    buy_st = row.get("buy_status", 0)
-    sell_st = row.get("sell_status", 0)
-    vc_str = format_vol_code(row.get("volume_code", 0))
+    if not all(type(v) is int for v in (price, volume, buy_no, sell_no)) or volume <= 0:
+        return "待核验"
+    if price > 0 and buy_no > 0 and sell_no > 0:
+        return "真实成交"
+    if price == 0 and buy_no > 0 and sell_no == 0:
+        return "买方撤单"
+    if price == 0 and sell_no > 0 and buy_no == 0:
+        return "卖方撤单"
+    return "待核验"
 
-    st_map = {0: "新单", 1: "排队", 2: "部成", 3: "部撤", 4: "全撤", 5: "全成"}
 
-    print(f"[逐笔成交] {time_str} | 标的:{stock_code} | 成交号:{trade_no} | 价:{price:.2f} | 量:{vol}股 | 级别:{vc_str} | 方向:{act_str} | 买单:{buy_no}({st_map.get(buy_st, str(buy_st))}) <=> 卖单:{sell_no}({st_map.get(sell_st, str(sell_st))})")
+def parse_trade(stock_code, row, precise):
+    kind = classify_trade(row)
+    time_str = format_time(row.get("time"))
+    trade_no = row.get("trade_no", "—")
+    if kind == "待核验":
+        print(f"[待核验] {stock_code} {time_str} | 流水号 {trade_no}")
+        return
+
+    volume = row["volume"]
+    if kind in ("买方撤单", "卖方撤单"):
+        order_no = row["buy_no"] if kind == "买方撤单" else row["sell_no"]
+        print(f"[{kind}] {stock_code} {time_str} | 单号 {order_no} | 撤销 {volume} 股")
+        return
+
+    price = price_yuan(row["price"], precise)
+    amount = price * volume
+    active = {0: "主动买入", 1: "主动卖出"}.get(row.get("active_flag", 0), "未知")
+    print(f"[逐笔成交] {stock_code} {time_str} | 流水号 {trade_no} | "
+          f"买单 {row['buy_no']} | 卖单 {row['sell_no']} | {active} | "
+          f"成交价 {price:.{precise}f} 元 | 成交 {volume} 股 | 金额 {amount:.2f} 元")
 
 
-def parse_maintrade(stock_code, row):
-    """解析主力大单成交流水"""
-    time_str = format_time(row.get("time", 0))
-    trade_no = row.get("trade_no", 0)
-    price = row.get("price", 0) / 1000.0
-    vol = row.get("volume", 0)
-    amt = row.get("amount", 0)
-    act_str = "🔴 主买(外盘)" if row.get("active_flag", 0) == 0 else "🟢 主卖(内盘)"
-    print(f"[主力大单] {time_str} | 标的:{stock_code} | 成交号:{trade_no} | {act_str} | 价格:{price:.2f} | 数量:{vol}股 | 金额:{amt:,.0f}元")
+def parse_maintrade(stock_code, row, precise):
+    """主力成交单独解析，兼容该类型携带的毫秒后缀。"""
+    raw_time = str(row.get("time", ""))
+    if len(raw_time) in (8, 9) and raw_time.isdigit():
+        time_str = format_time(raw_time[:-3]) + "." + raw_time[-3:]
+    else:
+        time_str = format_time(raw_time)
+    price = price_yuan(row.get("price", 0), precise)
+    volume = row.get("volume", 0)
+    print(f"[主力成交] {stock_code} {time_str} | 成交号 {row.get('trade_no')} | "
+          f"成交价 {price:.{precise}f} 元 | 成交 {volume} 股 | 金额 {price * volume:.2f} 元")
+
 
 
 def parse_fullqueue(stock_code, item):
-    """解析全息千档队列 (买卖全量价位深度及每个价位内部排队挂单明细)"""
-    buys = item.get("buy", [])
-    sells = item.get("sell", [])
-    buy_ops = sum(len(lvl.get("operations", [])) for lvl in buys)
-    sell_ops = sum(len(lvl.get("operations", [])) for lvl in sells)
-
-    b1_price = (buys[0].get("price", 0) / 1000.0) if buys else 0.0
-    b1_vol = buys[0].get("volume", 0) if buys else 0
-    s1_price = (sells[0].get("price", 0) / 1000.0) if sells else 0.0
-    s1_vol = sells[0].get("volume", 0) if sells else 0
-
-    print(f"[全息千档队列] 标的:{stock_code} | 买盘档数:{len(buys)}档(排队单:{buy_ops}笔) | 卖盘档数:{len(sells)}档(排队单:{sell_ops}笔) | 买一:{b1_price:.2f}({b1_vol}股) <=> 卖一:{s1_price:.2f}({s1_vol}股)")
+    """仅统计本次消息中的变动事件。完整盘口需按第 4.4 节合并。"""
+    for side, label in (("buy", "买盘"), ("sell", "卖盘")):
+        levels = item.get(side, [])
+        if not levels:
+            continue
+        events = cancelled = filled = 0
+        for level in levels:
+            for op in level.get("operations", []):
+                events += 1
+                if op.get("status") == 4:
+                    cancelled += 1
+                elif op.get("status") == 5:
+                    filled += 1
+        print(f"[队列] {stock_code} {label} 本次 {len(levels)} 档，"
+              f"明细 {events} 笔，全撤 {cancelled} 笔，全成 {filled} 笔")
 
 
 def on_message(ws, message):
@@ -746,7 +843,7 @@ def on_message(ws, message):
 
         # 系统控制或通知消息
         if action == "system" or msg_type == "system":
-            print(f"[系统提示] {item.get('message')}")
+            print(f"[系统提示] {item.get('event', '')} {item.get('message')}")
             continue
 
         # 错误消息
@@ -754,12 +851,13 @@ def on_message(ws, message):
             print(f"[错误提醒] code={item.get('code')}, msg={item.get('message')}")
             continue
 
-        # 行情数据解析
+        # 价格精度属于当前消息项。仅在确认标的是沪深 A 股时才用 2 作为缺省值。
+        precise = item.get("precise", 2)
         rows = item.get("rows", [])
         if msg_type == "entrust":
             # 1. 打印逐笔委托与撤单
             for r in rows:
-                parse_entrust(code, r)
+                parse_entrust(code, r, precise)
             # 2. 若携带全日委托统计与撤单累计，打印撤单概况
             stats = item.get("statistics")
             if stats:
@@ -770,24 +868,25 @@ def on_message(ws, message):
                 print(f"[委托统计快照] 标的:{code} | 累计买撤:{bc_cnt}笔({bc_vol}股) | 累计卖撤:{sc_cnt}笔({sc_vol}股)")
         elif msg_type == "trade":
             for r in rows:
-                parse_trade(code, r)
+                parse_trade(code, r, precise)
         elif msg_type == "maintrade":
             for r in rows:
-                parse_maintrade(code, r)
+                parse_maintrade(code, r, precise)
         elif msg_type == "fullqueue":
             parse_fullqueue(code, item)
         elif msg_type == "orderstat":
             b_vol = item.get("buy_volume", 0)
             s_vol = item.get("sell_volume", 0)
-            b_avg = item.get("buy_avg_price", 0) / 1000.0
-            s_avg = item.get("sell_avg_price", 0) / 1000.0
-            print(f"[委买委卖统计] 标的:{code} | 委买在册:{b_vol}股 (均价:{b_avg:.2f}) | 委卖在册:{s_vol}股 (均价:{s_avg:.2f})")
+            b_avg = price_yuan(item.get("buy_avg_price", 0), precise)
+            s_avg = price_yuan(item.get("sell_avg_price", 0), precise)
+            print(f"[委买委卖统计] {code} | 委买 {b_vol} 股 (均价 {b_avg:.{precise}f}) | "
+                  f"委卖 {s_vol} 股 (均价 {s_avg:.{precise}f})")
 
 
 def on_open(ws):
     print(">>> WebSocket 连接成功！准备下发订阅指令...")
 
-    # 1. 订阅逐笔成交
+    # 1. 订阅逐笔成交与撤单事件
     sub_trade = {
         "type": "trade",
         "code": TARGET_STOCK,

@@ -15,7 +15,7 @@
 3. 逐笔成交 (Trade)：
    - 交易所每一笔撮合成交明细，按到达时序精准判定主动买卖 (主买/主卖)；
    - 万手以上大成交量金色醒目显示；
-   - 滚到底部自动翻页加载历史成交 (enable=1, 扩充 num)。
+   - 滚到底部自动翻页加载历史成交 (enable=2, startseq)。
 4. 主力成交 (MainTrade)：
    - 专门筛选机构、主力大额成交流水；
    - 滚到底部自动翻页加载历史记录。
@@ -42,6 +42,7 @@ import sys
 import threading
 import time
 import tkinter as tk
+from copy import copy
 from tkinter import messagebox, ttk
 from typing import Any, Callable
 
@@ -219,16 +220,17 @@ def active_function_text(fn: int) -> tuple[str, str]:
 
 class OrderItem:
     __slots__ = (
-        "time", "sequence", "order_no", "price", "volume",
+        "time", "sequence", "order_no", "price", "price_text", "volume",
         "direction", "status", "order_mmp", "volume_code", "flags"
     )
 
-    def __init__(self, d: dict[str, Any], divisor: float = 100.0) -> None:
+    def __init__(self, d: dict[str, Any], precise: int = 2) -> None:
         self.time = as_int(d.get("time"))
         self.sequence = as_int(d.get("seq") or d.get("sequence"))
         self.order_no = as_int(d.get("order_no") or d.get("orderNo"))
         raw_price = as_int(d.get("price"))
-        self.price = raw_price / divisor if divisor > 0 else raw_price / 100.0
+        self.price = raw_price / (10 ** precise)
+        self.price_text = f"{self.price:.{precise}f}"
         self.volume = as_int(d.get("volume"))
         self.direction = as_int(d.get("direction"))
         self.status = as_int(d.get("status"))
@@ -242,24 +244,25 @@ class OrderItem:
 
 class TradeItem:
     __slots__ = (
-        "time", "sequence", "trade_no", "price", "volume", "amount",
+        "time", "sequence", "trade_no", "price", "price_text", "volume", "amount",
         "buy_no", "buy_volume", "sell_no", "sell_volume",
         "active_function", "volume_code"
     )
 
-    def __init__(self, d: dict[str, Any], divisor: float = 100.0) -> None:
+    def __init__(self, d: dict[str, Any], precise: int = 2) -> None:
         self.time = as_int(d.get("time"))
         self.sequence = as_int(d.get("seq") or d.get("sequence"))
         self.trade_no = as_int(d.get("trade_no") or d.get("tradeNo"))
         raw_price = as_int(d.get("price"))
-        self.price = raw_price / divisor if divisor > 0 else raw_price / 100.0
+        self.price = raw_price / (10 ** precise)
+        self.price_text = f"{self.price:.{precise}f}"
         self.volume = as_int(d.get("volume"))
 
         raw_amount = as_int(d.get("amount"))
         if raw_amount > 0:
             self.amount = raw_amount
         else:
-            self.amount = int(round(self.price * self.volume))
+            self.amount = self.price * self.volume
 
         # 买卖双方明细
         buy_info = d.get("buy") if isinstance(d.get("buy"), dict) else {}
@@ -277,17 +280,18 @@ class TradeItem:
 
 
 class MainTradeItem:
-    __slots__ = ("time", "trade_no", "price", "volume", "amount", "active_function")
+    __slots__ = ("time", "trade_no", "price", "price_text", "volume", "amount", "active_function")
 
-    def __init__(self, d: dict[str, Any], divisor: float = 100.0) -> None:
+    def __init__(self, d: dict[str, Any], precise: int = 2) -> None:
         self.time = as_int(d.get("time"))
         self.trade_no = as_int(d.get("trade_no") or d.get("tradeNo"))
         raw_price = as_int(d.get("price"))
-        self.price = raw_price / divisor if divisor > 0 else raw_price / 100.0
+        self.price = raw_price / (10 ** precise)
+        self.price_text = f"{self.price:.{precise}f}"
         self.volume = as_int(d.get("volume"))
         self.amount = as_int(d.get("amount"))
         if self.amount <= 0:
-            self.amount = int(round(self.price * self.volume))
+            self.amount = self.price * self.volume
         self.active_function = as_int(d.get("active_flag", d.get("activeFunction", 0)))
 
     def key(self) -> tuple[int, int]:
@@ -304,24 +308,35 @@ class QueueOperation:
         self.status = as_int(d.get("status"))
         self.flags = as_int(d.get("flags"))
 
+    @property
+    def remaining_volume(self) -> int:
+        # 撤单和全成都退出队列，消息仍可能携带原委托量。
+        if self.status in (3, 4, 5):
+            return 0
+        return max(self.volume - self.trade_volume, 0)
+
 
 class QueuePriceLevel:
-    __slots__ = ("price", "price_raw", "sum_volume", "order_count", "is_full", "operations", "direction")
+    __slots__ = ("price", "price_text", "price_raw", "sum_volume", "order_count", "is_full", "operations", "direction",
+                 "has_sum_volume", "has_order_count", "has_operations")
 
-    def __init__(self, d: dict[str, Any], divisor: float = 100.0, fallback_dir: int = 0) -> None:
+    def __init__(self, d: dict[str, Any], precise: int = 2, fallback_dir: int = 0) -> None:
         self.price_raw = as_int(d.get("price"))
-        self.price = self.price_raw / divisor if divisor > 0 else self.price_raw / 100.0
-        self.sum_volume = as_int(d.get("volume", d.get("sum_volume", d.get("sumVolume", 0))))
-        self.order_count = as_int(d.get("order_count", d.get("orderCount", 0)))
+        self.price = self.price_raw / (10 ** precise)
+        self.price_text = f"{self.price:.{precise}f}"
+        # 增量可能省略档位汇总，不能用本次变动的笔数和数量代替整档汇总。
+        volume = d.get("volume", d.get("sum_volume", d.get("sumVolume")))
+        count = d.get("order_count", d.get("orderCount"))
+        self.has_sum_volume = volume is not None
+        self.has_order_count = count is not None
+        self.sum_volume = as_int(volume)
+        self.order_count = as_int(count)
         self.is_full = bool(d.get("is_full", d.get("isFull", False)))
         self.direction = as_int(d.get("direction", fallback_dir))
 
-        raw_ops = d.get("operations") if isinstance(d.get("operations"), list) else []
+        self.has_operations = isinstance(d.get("operations"), list)
+        raw_ops = d["operations"] if self.has_operations else []
         self.operations = [QueueOperation(op) for op in raw_ops if isinstance(op, dict)]
-        if self.sum_volume == 0 and self.operations:
-            self.sum_volume = sum(op.volume for op in self.operations)
-        if self.order_count == 0 and self.operations:
-            self.order_count = len(self.operations)
 
 
 def is_order_newer(a: OrderItem, b: OrderItem) -> bool:
@@ -423,44 +438,46 @@ def merge_queue_levels(
 
     for upd in updates:
         raw_price = upd.price_raw
-        if upd.is_full:
-            # 全量快照直接替换
-            upd.operations = [op for op in upd.operations if op.volume > 0]
-            if upd.sum_volume > 0 or upd.operations:
-                by_price[raw_price] = upd
-            else:
-                by_price.pop(raw_price, None)
-            continue
-
-        prev = by_price.get(raw_price)
-        if prev is not None and not upd.operations and (upd.sum_volume == 0 or upd.order_count == 0):
+        prev = None if upd.is_full else by_price.get(raw_price)
+        if not upd.operations and ((upd.has_sum_volume and upd.sum_volume == 0) or
+                                   (upd.has_order_count and upd.order_count == 0)):
             by_price.pop(raw_price, None)
             continue
 
-        # 增量队列明细合并
-        if prev is not None:
-            op_map = {op.order_no: op for op in prev.operations if op.order_no}
-            for op in upd.operations:
-                if op.status in (1, 3) or op.volume == 0:
-                    op_map.pop(op.order_no, None)
-                else:
-                    op_map[op.order_no] = op
-            prev.operations = [op for op in op_map.values() if op.volume > 0]
-            if upd.sum_volume > 0:
-                prev.sum_volume = upd.sum_volume
-            else:
-                prev.sum_volume = sum(op.volume for op in prev.operations)
-            if upd.order_count > 0:
-                prev.order_count = upd.order_count
-            else:
-                prev.order_count = len(prev.operations)
-
-            if prev.sum_volume == 0 and not prev.operations:
-                by_price.pop(raw_price, None)
+        level = copy(upd)
+        if upd.is_full:
+            level.operations = [op for op in upd.operations if op.remaining_volume > 0]
         else:
-            upd.operations = [op for op in upd.operations if op.volume > 0]
-            if upd.sum_volume > 0 or upd.operations:
-                by_price[raw_price] = upd
+            # 字典按插入顺序保留排队位置。同一笔委托的多次更新按推送顺序处理。
+            op_map = {op.order_no or op: op for op in prev.operations} if prev else {}
+            for op in upd.operations:
+                if op.remaining_volume > 0:
+                    op_map[op.order_no or op] = op
+                elif op.order_no:
+                    op_map.pop(op.order_no, None)
+            level.operations = list(op_map.values())
+            if prev:
+                level.is_full = prev.is_full and prev.has_operations
+                level.has_operations = prev.has_operations or upd.has_operations
+
+        # 有完整明细时可重算整档。只有部分明细时保留服务端汇总，避免误删未跟踪的挂单。
+        complete = level.is_full and level.has_operations
+        if prev and not complete and (not upd.has_sum_volume or not upd.has_order_count):
+            tracked = (prev.order_count == len(prev.operations) and
+                       prev.sum_volume == sum(op.remaining_volume for op in prev.operations))
+            if not tracked:
+                if not upd.has_sum_volume:
+                    level.sum_volume = prev.sum_volume
+                if not upd.has_order_count:
+                    level.order_count = prev.order_count
+        if complete or level.sum_volume == 0:
+            level.sum_volume = sum(op.remaining_volume for op in level.operations)
+        if complete or level.order_count == 0:
+            level.order_count = len(level.operations)
+        if level.sum_volume > 0 or level.operations:
+            by_price[raw_price] = level
+        else:
+            by_price.pop(raw_price, None)
 
     levels = list(by_price.values())
     # 买方价格降序 (买1在最顶层)，卖方价格升序 (卖1在最底层，渲染时倒序)
@@ -1205,19 +1222,20 @@ class D203Client:
             "num": DEFAULT_PAGE_SIZE,
         })
 
-    def request_trade_history(self, target_num: int) -> None:
+    def request_trade_history(self, cursor: int) -> None:
         self.send_command({
             "type": "trade",
             "code": self.current_code,
-            "enable": 1,
-            "num": target_num,
+            "enable": 2,
+            "startseq": cursor,
+            "num": DEFAULT_PAGE_SIZE,
         })
 
     def request_main_trade_history(self, target_num: int) -> None:
         self.send_command({
             "type": "maintrade",
             "code": self.current_code,
-            "enable": 1,
+            "enable": 2,
             "num": target_num,
         })
 
@@ -1329,13 +1347,13 @@ class D203App:
         self.entrust_orders: list[OrderItem] = []
         self.entrust_stats: dict[str, int] = {}
         self.entrust_total = 0
+        self.recovering = False
         self.entrust_loading = False
         self.entrust_exhausted = False
 
         self.trade_transactions: list[TradeItem] = []
         self.trade_loading = False
         self.trade_exhausted = False
-        self.trade_current_num = DEFAULT_PAGE_SIZE
 
         self.main_trades: list[MainTradeItem] = []
         self.main_trade_loading = False
@@ -1840,7 +1858,7 @@ class D203App:
                 op_idx = i - 4
                 if op_idx < len(level.operations):
                     op = level.operations[op_idx]
-                    amt = int(round(level.price * op.volume))
+                    amt = level.price * op.remaining_volume
                     color = GOLD if (amt >= 500000 or op.flags != 0) else TEXT
                     self._draw_cell_text(canvas, format_holo_amount(amt), cur_x, y, w, "right", color)
                 else:
@@ -1852,9 +1870,9 @@ class D203App:
         cur_x = 0
         self._draw_cell_text(canvas, level_name, cur_x, y, col_widths[0], "center", GREEN)
         cur_x += col_widths[0]
-        self._draw_cell_text(canvas, f"{level.price:.2f}", cur_x, y, col_widths[1], "right", GREEN)
+        self._draw_cell_text(canvas, level.price_text, cur_x, y, col_widths[1], "right", GREEN)
         cur_x += col_widths[1]
-        total_amt = int(round(level.price * level.sum_volume))
+        total_amt = level.price * level.sum_volume
         self._draw_cell_text(canvas, format_holo_amount(total_amt), cur_x, y, col_widths[2], "right", GOLD)
         cur_x += col_widths[2]
         cnt_text = str(level.order_count if level.order_count > 0 else len(level.operations))
@@ -1882,7 +1900,7 @@ class D203App:
                 op_idx = i - 4
                 if op_idx < len(level.operations):
                     op = level.operations[op_idx]
-                    amt = int(round(level.price * op.volume))
+                    amt = level.price * op.remaining_volume
                     color = GOLD if (amt >= 500000 or op.flags != 0) else TEXT
                     self._draw_cell_text(canvas, format_holo_amount(amt), cur_x, y, w, "right", color)
                 else:
@@ -1893,9 +1911,9 @@ class D203App:
         cur_x = 0
         self._draw_cell_text(canvas, level_name, cur_x, y, col_widths[0], "center", RED)
         cur_x += col_widths[0]
-        self._draw_cell_text(canvas, f"{level.price:.2f}", cur_x, y, col_widths[1], "right", RED)
+        self._draw_cell_text(canvas, level.price_text, cur_x, y, col_widths[1], "right", RED)
         cur_x += col_widths[1]
-        total_amt = int(round(level.price * level.sum_volume))
+        total_amt = level.price * level.sum_volume
         self._draw_cell_text(canvas, format_holo_amount(total_amt), cur_x, y, col_widths[2], "right", GOLD)
         cur_x += col_widths[2]
         cnt_text = str(level.order_count if level.order_count > 0 else len(level.operations))
@@ -1931,11 +1949,11 @@ class D203App:
         cur_x += col_widths[1]
         self._draw_cell_text(canvas, str(row.order_no), cur_x, y, col_widths[2], "center", order_no_color)
         cur_x += col_widths[2]
-        self._draw_cell_text(canvas, f"{row.price:.2f}", cur_x, y, col_widths[3], "right", dir_color)
+        self._draw_cell_text(canvas, row.price_text, cur_x, y, col_widths[3], "right", dir_color)
         cur_x += col_widths[3]
         self._draw_cell_text(canvas, str(row.volume), cur_x, y, col_widths[4], "right", TEXT)
         cur_x += col_widths[4]
-        amt = int(round(row.price * row.volume))
+        amt = row.price * row.volume
         self._draw_cell_text(canvas, format_amount(amt), cur_x, y, col_widths[5], "right", GOLD)
         cur_x += col_widths[5]
         self._draw_cell_text(canvas, dir_text, cur_x, y, col_widths[6], "center", dir_color)
@@ -1974,7 +1992,7 @@ class D203App:
         cur_x += col_widths[1]
         self._draw_cell_text(canvas, str(row.trade_no), cur_x, y, col_widths[2], "center", TEXT)
         cur_x += col_widths[2]
-        self._draw_cell_text(canvas, f"{row.price:.2f}", cur_x, y, col_widths[3], "right", act_color)
+        self._draw_cell_text(canvas, row.price_text, cur_x, y, col_widths[3], "right", act_color)
         cur_x += col_widths[3]
         self._draw_cell_text(canvas, str(row.volume), cur_x, y, col_widths[4], "right", vol_color)
         cur_x += col_widths[4]
@@ -2009,7 +2027,7 @@ class D203App:
         cur_x += col_widths[0]
         self._draw_cell_text(canvas, str(row.trade_no), cur_x, y, col_widths[1], "center", TEXT)
         cur_x += col_widths[1]
-        self._draw_cell_text(canvas, f"{row.price:.2f}", cur_x, y, col_widths[2], "right", act_color)
+        self._draw_cell_text(canvas, row.price_text, cur_x, y, col_widths[2], "right", act_color)
         cur_x += col_widths[2]
         self._draw_cell_text(canvas, str(row.volume), cur_x, y, col_widths[3], "right", TEXT)
         cur_x += col_widths[3]
@@ -2056,13 +2074,13 @@ class D203App:
         # 重置已有业务状态
         self.entrust_orders.clear()
         self.entrust_total = 0
+        self.recovering = False
         self.entrust_loading = False
         self.entrust_exhausted = False
 
         self.trade_transactions.clear()
         self.trade_loading = False
         self.trade_exhausted = False
-        self.trade_current_num = DEFAULT_PAGE_SIZE
 
         self.main_trades.clear()
         self.main_trade_loading = False
@@ -2098,7 +2116,7 @@ class D203App:
         self.rate_var.set("速率: 0 笔/秒")
 
     def _request_entrust_history(self) -> None:
-        if self.entrust_loading or self.entrust_exhausted or not self.entrust_orders:
+        if self.recovering or self.entrust_loading or self.entrust_exhausted or not self.entrust_orders:
             return
         oldest = self.entrust_orders[-1]
         cursor = oldest.order_no if oldest.order_no > 0 else oldest.sequence
@@ -2110,17 +2128,17 @@ class D203App:
         self.client.request_entrust_history(cursor)
 
     def _request_trade_history(self) -> None:
-        if self.trade_loading or self.trade_exhausted or not self.trade_transactions:
+        if self.recovering or self.trade_loading or self.trade_exhausted or not self.trade_transactions:
             return
-        target = len(self.trade_transactions) + DEFAULT_PAGE_SIZE
-        if target <= self.trade_current_num:
-            target = self.trade_current_num + DEFAULT_PAGE_SIZE
-        self.trade_current_num = target
+        cursor = self.trade_transactions[-1].sequence
+        if cursor <= 0:
+            self.trade_exhausted = True
+            return
         self.trade_loading = True
-        self.client.request_trade_history(target)
+        self.client.request_trade_history(cursor)
 
     def _request_main_trade_history(self) -> None:
-        if self.main_trade_loading or self.main_trade_exhausted or not self.main_trades:
+        if self.recovering or self.main_trade_loading or self.main_trade_exhausted or not self.main_trades:
             return
         target = len(self.main_trades) + DEFAULT_PAGE_SIZE
         if target <= self.main_trade_current_num:
@@ -2173,13 +2191,27 @@ class D203App:
     def _handle_item(self, item: dict[str, Any]) -> None:
         self.msg_count += 1
         item_type = item.get("type")
+        if item.get("action") == "system" and item.get("event") in ("reconnecting", "reconnected"):
+            self.recovering = item["event"] == "reconnecting"
+            self.entrust_loading = self.trade_loading = self.main_trade_loading = False
+            self.status_var.set("行情恢复中，请暂停查询" if self.recovering else "行情已恢复，期间数据可能有缺口")
+            self.status_label.configure(fg=GOLD if self.recovering else GREEN)
+            return
         raw_code = str(item.get("code") or item.get("symbol") or self.code)
 
         # 检查是否携带内嵌 data 结构
         data = item.get("data") if isinstance(item.get("data"), dict) else item
 
+        # 切换股票后，忽略仍在事件队列里的旧推送。
+        symbol = str(item.get("symbol") or data.get("symbol") or data.get("code") or raw_code).upper()
+        if symbol != self.code and (min(len(symbol), len(self.code)) != 6 or symbol[-6:] != self.code[-6:]):
+            return
+        precise = as_int(data.get("precise", item.get("precise")), 2)
+        if not 0 <= precise <= 9:
+            precise = 2
+
         if item_type == "entrust":
-            orders = [OrderItem(r) for r in data.get("rows", []) if isinstance(r, dict)]
+            orders = [OrderItem(r, precise) for r in data.get("rows", []) if isinstance(r, dict)]
             stats = data.get("statistics") if isinstance(data.get("statistics"), dict) else {}
             if stats:
                 self.entrust_stats.update(stats)
@@ -2200,7 +2232,7 @@ class D203App:
             self._add_log_item("entrust", raw_code, summary, json.dumps(item, ensure_ascii=False, indent=2))
 
         elif item_type == "trade":
-            trades = [TradeItem(r) for r in data.get("rows", []) if isinstance(r, dict)]
+            trades = [TradeItem(r, precise) for r in data.get("rows", []) if isinstance(r, dict)]
             prev_len = len(self.trade_transactions)
             self.trade_transactions = merge_trades(self.trade_transactions, trades)
 
@@ -2214,8 +2246,12 @@ class D203App:
             self._add_log_item("trade", raw_code, summary, json.dumps(item, ensure_ascii=False, indent=2))
 
         elif item_type == "fullqueue":
-            buys = [QueuePriceLevel(lvl, fallback_dir=0) for lvl in data.get("buy", []) if isinstance(lvl, dict)]
-            sells = [QueuePriceLevel(lvl, fallback_dir=1) for lvl in data.get("sell", []) if isinstance(lvl, dict)]
+            # 只有消息级 clear 重置双侧，is_full 只覆盖单档。
+            if data.get("clear", item.get("clear")):
+                self.full_queue_buys.clear()
+                self.full_queue_sells.clear()
+            buys = [QueuePriceLevel(lvl, precise, fallback_dir=0) for lvl in data.get("buy", []) if isinstance(lvl, dict)]
+            sells = [QueuePriceLevel(lvl, precise, fallback_dir=1) for lvl in data.get("sell", []) if isinstance(lvl, dict)]
 
             self.full_queue_buys = merge_queue_levels(self.full_queue_buys, buys, is_buy=True)
             self.full_queue_sells = merge_queue_levels(self.full_queue_sells, sells, is_buy=False)
@@ -2228,7 +2264,7 @@ class D203App:
             self._add_log_item("fullqueue", raw_code, summary, json.dumps(item, ensure_ascii=False, indent=2))
 
         elif item_type == "maintrade":
-            main_rows = [MainTradeItem(r) for r in data.get("rows", []) if isinstance(r, dict)]
+            main_rows = [MainTradeItem(r, precise) for r in data.get("rows", []) if isinstance(r, dict)]
             prev_len = len(self.main_trades)
             self.main_trades = merge_main_trades(self.main_trades, main_rows)
 
