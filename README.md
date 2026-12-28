@@ -10,11 +10,11 @@
 
 **达塔接口（Data Interface）** 为量化研究、盘中盯盘和盘后复盘提供实时行情、逐笔数据和历史数据查询。
 
-### v126 稳定性更新
+### v127 稳定性更新
 
-优化实时行情接收和多股票同时订阅时的稳定性，改善复杂网络环境下的连接恢复。建议所有用户升级至最新版本。
+优化登录及连接恢复体验，改善复杂网络环境下的行情服务稳定性。修复部分已知问题，提升程序运行稳定性。建议所有用户升级至最新版本。
 
-[下载 v126](https://github.com/baseredge/data-interface/releases/tag/v126) · [使用文档](./docs/README.md)
+[下载 v127](https://github.com/baseredge/data-interface/releases/tag/v127) · [使用文档](./docs/README.md)
 
 ---
 
