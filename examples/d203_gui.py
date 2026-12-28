@@ -238,8 +238,9 @@ class OrderItem:
         self.volume_code = as_int(d.get("volume_code") or d.get("volumeCode"))
         self.flags = as_int(d.get("flags"))
 
-    def key(self) -> tuple[int, int, int]:
-        return (self.order_no, self.time, self.sequence)
+    def key(self) -> tuple[int | float, ...]:
+        return (self.order_no, self.time, self.sequence, self.status, self.direction,
+                self.price, self.volume, self.order_mmp, self.volume_code, self.flags)
 
 
 class TradeItem:
@@ -275,8 +276,11 @@ class TradeItem:
         self.active_function = as_int(d.get("active_flag", d.get("activeFunction", 0)))
         self.volume_code = as_int(d.get("volume_code") or d.get("volumeCode"))
 
-    def key(self) -> tuple[int, int, int]:
-        return (self.trade_no, self.time, self.sequence)
+    def key(self) -> tuple[int | float, ...]:
+        if self.trade_no > 0:
+            return (self.trade_no,)
+        return (self.trade_no, self.time, self.sequence, self.buy_no, self.sell_no,
+                self.active_function, self.price, self.volume)
 
 
 class MainTradeItem:
@@ -339,70 +343,67 @@ class QueuePriceLevel:
         self.operations = [QueueOperation(op) for op in raw_ops if isinstance(op, dict)]
 
 
-def is_order_newer(a: OrderItem, b: OrderItem) -> bool:
-    if a.time != b.time:
-        return a.time > b.time
-    if a.order_no != 0 and b.order_no != 0 and a.order_no != b.order_no:
-        return a.order_no > b.order_no
-    if a.sequence != b.sequence:
-        return a.sequence > b.sequence
-    return False
+def order_sort_key(row: OrderItem) -> tuple[int, int, int]:
+    return (row.time, row.order_no, row.sequence)
 
 
-def merge_orders(current: list[OrderItem], incoming: list[OrderItem]) -> list[OrderItem]:
-    if not incoming:
+def entrust_history_cursor(rows: list[OrderItem]) -> int:
+    oldest = min((row for row in rows if row.order_no > 0), key=order_sort_key, default=None)
+    return oldest.order_no if oldest is not None and oldest.order_no <= 0xFFFFFFFF else 0
+
+
+def _unseen_rows(current, incoming):
+    # 只为本批次建立索引，避免每次推送都复制整天的去重集合。
+    pending = {row.key() for row in incoming}
+    for row in current:
+        if not pending:
+            return []
+        pending.discard(row.key())
+    new_items = []
+    for row in reversed(incoming):
+        key = row.key()
+        if key in pending:
+            pending.remove(key)
+            new_items.append(row)
+    return new_items
+
+
+def merge_orders(current: list[OrderItem], incoming: list[OrderItem], enable: int | None = None) -> list[OrderItem]:
+    new_items = _unseen_rows(current, incoming)
+    if not new_items:
         return current
-
-    # 1. 首帧初始化：服务端下发为升序 [最早...最新]，直接反转为界面倒序 [最新...最早]
-    if not current:
-        return list(reversed(incoming))
-
-    oldest_in_current = current[-1]
-    newest_in_incoming = incoming[-1]
-
-    # 2. 历史翻页检测：当接收到的整个批次均早于当前列表最早记录时，判定为翻页加载更早历史，追加到尾部
-    if is_order_newer(oldest_in_current, newest_in_incoming):
-        seen_hist = {(it.order_no, it.time, it.sequence, it.status) for it in current}
-        rev_hist = [
-            it for it in reversed(incoming)
-            if (it.order_no, it.time, it.sequence, it.status) not in seen_hist
-        ]
-        return current + rev_hist
-
-    # 3. 实时增量推送：彻底去除任何拦截与过滤，服务端推来的每一笔委托变动/成交事件均全量推到表头
-    rev_incoming = list(reversed(incoming))
-    return rev_incoming + current
+    new_items.sort(key=order_sort_key, reverse=True)
+    # 旧服务未标记翻页。先去掉重叠记录，再判断剩余批次是否更早。
+    if enable == 2 or (enable is None and current and order_sort_key(new_items[0]) <= order_sort_key(current[-1])):
+        return current + new_items
+    return new_items + current
 
 
-def is_trade_newer(a: TradeItem, b: TradeItem) -> bool:
-    if a.time != b.time:
-        return a.time > b.time
-    if a.trade_no != 0 and b.trade_no != 0 and a.trade_no != b.trade_no:
-        return a.trade_no > b.trade_no
-    if a.sequence != b.sequence:
-        return a.sequence > b.sequence
-    return False
+def trade_sort_key(row: TradeItem) -> tuple[int, int, int]:
+    return (row.time, row.trade_no, row.sequence)
+
+
+def trade_history_cursor(rows: list[TradeItem]) -> int:
+    cursor = next((row.trade_no for row in reversed(rows) if row.trade_no > 0), 0)
+    return cursor if cursor <= 0xFFFFFFFF else 0
 
 
 def merge_trades(current: list[TradeItem], incoming: list[TradeItem]) -> list[TradeItem]:
-    if not incoming:
-        return current
-    seen = {item.key() for item in current}
-    new_items = [item for item in incoming if item.key() not in seen]
+    new_items = _unseen_rows(current, incoming)
     if not new_items:
         return current
 
-    rev_new = list(reversed(new_items))
+    new_items.sort(key=trade_sort_key, reverse=True)
     if not current:
-        return rev_new
+        return new_items
 
-    if is_trade_newer(rev_new[-1], current[0]):
-        return rev_new + current
-    elif is_trade_newer(current[-1], rev_new[0]):
-        return current + rev_new
+    if trade_sort_key(new_items[-1]) > trade_sort_key(current[0]):
+        return new_items + current
+    if trade_sort_key(current[-1]) > trade_sort_key(new_items[0]):
+        return current + new_items
 
-    combined = rev_new + current
-    combined.sort(key=lambda x: (x.time, x.trade_no, x.sequence), reverse=True)
+    combined = new_items + current
+    combined.sort(key=trade_sort_key, reverse=True)
     return combined
 
 
@@ -1213,8 +1214,8 @@ class D203Client:
                 self.active_subs.add(cmd["type"])
         self._emit("state", ("subscribed", f"已订阅 {self.current_code} 实时数据"))
 
-    def request_entrust_history(self, cursor: int) -> None:
-        self.send_command({
+    def request_entrust_history(self, cursor: int) -> bool:
+        return self.send_command({
             "type": "entrust",
             "code": self.current_code,
             "enable": 2,
@@ -1222,8 +1223,8 @@ class D203Client:
             "num": DEFAULT_PAGE_SIZE,
         })
 
-    def request_trade_history(self, cursor: int) -> None:
-        self.send_command({
+    def request_trade_history(self, cursor: int) -> bool:
+        return self.send_command({
             "type": "trade",
             "code": self.current_code,
             "enable": 2,
@@ -2118,24 +2119,16 @@ class D203App:
     def _request_entrust_history(self) -> None:
         if self.recovering or self.entrust_loading or self.entrust_exhausted or not self.entrust_orders:
             return
-        oldest = self.entrust_orders[-1]
-        cursor = oldest.order_no if oldest.order_no > 0 else oldest.sequence
-        if cursor <= 0:
-            self.entrust_exhausted = True
-            return
-
-        self.entrust_loading = True
-        self.client.request_entrust_history(cursor)
+        cursor = entrust_history_cursor(self.entrust_orders)
+        if cursor:
+            self.entrust_loading = self.client.request_entrust_history(cursor)
 
     def _request_trade_history(self) -> None:
         if self.recovering or self.trade_loading or self.trade_exhausted or not self.trade_transactions:
             return
-        cursor = self.trade_transactions[-1].sequence
-        if cursor <= 0:
-            self.trade_exhausted = True
-            return
-        self.trade_loading = True
-        self.client.request_trade_history(cursor)
+        cursor = trade_history_cursor(self.trade_transactions)
+        if cursor:
+            self.trade_loading = self.client.request_trade_history(cursor)
 
     def _request_main_trade_history(self) -> None:
         if self.recovering or self.main_trade_loading or self.main_trade_exhausted or not self.main_trades:
@@ -2201,6 +2194,7 @@ class D203App:
 
         # 检查是否携带内嵌 data 结构
         data = item.get("data") if isinstance(item.get("data"), dict) else item
+        enable = data.get("enable", item.get("enable"))
 
         # 切换股票后，忽略仍在事件队列里的旧推送。
         symbol = str(item.get("symbol") or data.get("symbol") or data.get("code") or raw_code).upper()
@@ -2219,13 +2213,13 @@ class D203App:
             if tot > 0:
                 self.entrust_total = tot
 
-            prev_len = len(self.entrust_orders)
-            self.entrust_orders = merge_orders(self.entrust_orders, orders)
+            awaiting_page = self.entrust_loading and enable in (None, 2)
+            cursor = entrust_history_cursor(self.entrust_orders) if awaiting_page else 0
+            self.entrust_orders = merge_orders(self.entrust_orders, orders, enable)
 
-            if self.entrust_loading:
+            if awaiting_page:
                 self.entrust_loading = False
-                if len(self.entrust_orders) == prev_len or not orders:
-                    self.entrust_exhausted = True
+                self.entrust_exhausted = bool(data.get("is_begin", data.get("isBegin"))) or entrust_history_cursor(self.entrust_orders) == cursor
 
             self.dirty_views.add("entrust")
             summary = f"委托数据 {len(orders)} 笔 (现存 {len(self.entrust_orders)} 笔/总 {self.entrust_total})"
@@ -2233,13 +2227,13 @@ class D203App:
 
         elif item_type == "trade":
             trades = [TradeItem(r, precise) for r in data.get("rows", []) if isinstance(r, dict)]
-            prev_len = len(self.trade_transactions)
+            awaiting_page = self.trade_loading and enable in (None, 2)
+            cursor = trade_history_cursor(self.trade_transactions) if awaiting_page else 0
             self.trade_transactions = merge_trades(self.trade_transactions, trades)
 
-            if self.trade_loading:
+            if awaiting_page:
                 self.trade_loading = False
-                if len(self.trade_transactions) == prev_len or not trades:
-                    self.trade_exhausted = True
+                self.trade_exhausted = bool(data.get("is_begin", data.get("isBegin"))) or trade_history_cursor(self.trade_transactions) == cursor
 
             self.dirty_views.add("trade")
             summary = f"成交数据 {len(trades)} 笔 (现存 {len(self.trade_transactions)} 笔)"
