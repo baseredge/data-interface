@@ -1,10 +1,10 @@
 # 达塔接口 · Data Interface — A股 Level-2 实时行情数据接口与全量历史深度网关
 
-> 🌐 [官方网站 (dat.gt.tc)](https://dat.gt.tc/) ｜ 🪞 [官方 GitHub 完整镜像站（零拦截直访）](https://baseredge.github.io/data-interface/) ｜ 🛡️ [图文真伪辨别与指南](https://baseredge.github.io/data-interface/guide.html#verify) ｜ 📦 [下载最新 v127](https://github.com/baseredge/data-interface/releases/latest) ｜ 🤖 [llms.txt](https://baseredge.github.io/data-interface/llms.txt)
+> 🌐 [官方主站 (dtaa.cc)](https://dtaa.cc/) ｜ 🪞 [官方 GitHub 完整镜像站（零拦截直访）](https://baseredge.github.io/data-interface/) ｜ 🛡️ [图文真伪辨别与指南](https://dtaa.cc/guide.html#verify) ｜ 📦 [下载最新 v127](https://dtaa.cc/download.html) ｜ 🤖 [llms.txt](https://dtaa.cc/llms.txt)
 
-[![Official Website](https://img.shields.io/badge/Official%20Website-dat.gt.tc-4EC9B0?style=for-the-badge&logo=googlechrome&logoColor=0b1120)](https://dat.gt.tc/)
+[![Official Website](https://img.shields.io/badge/Official%20Website-dtaa.cc-4EC9B0?style=for-the-badge&logo=googlechrome&logoColor=0b1120)](https://dtaa.cc/)
 [![Release](https://img.shields.io/github/v/release/baseredge/data-interface?color=3377EB&label=Latest%20Release&style=for-the-badge)](https://github.com/baseredge/data-interface/releases/latest)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20Headless-2ea043?style=for-the-badge)](https://dat.gt.tc/download.html)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20Headless-2ea043?style=for-the-badge)](https://dtaa.cc/download.html)
 [![Modules](https://img.shields.io/badge/Modules-D1--D6%20%7C%20D101%20%7C%20D201--D204-8957e5?style=for-the-badge)](#接口协议目录速览)
 
 > [!CAUTION]
@@ -20,12 +20,12 @@
 >
 > **✅ 我们的正宗原版绝对承诺：不碰、不看、不收集任何用户数据，只老老实实做好底层接口服务！**
 >
-> **✅ 请认准原作者唯一官方渠道：**
-> - 官方网站：**[https://dat.gt.tc/](https://dat.gt.tc/)**（官方备用镜像：[https://lty.gt.tc/dapi/](https://lty.gt.tc/dapi/)）
+> **✅ 请认准原作者官方渠道：**
+> - 官方主站（推荐直访）：**[https://dtaa.cc/](https://dtaa.cc/)**（独立高可用主站，全平台高速直下；早期历史域名 `dat.gt.tc` / `lty.gt.tc/dapi`）
 > - 官方 GitHub 主仓：**[https://github.com/baseredge/data-interface](https://github.com/baseredge/data-interface)**（同账号早先开源仓 [baseredge/limit_up_watcher](https://github.com/baseredge/limit_up_watcher) 建于 `2026-05-29`、[baseredge/data-interface-examples](https://github.com/baseredge/data-interface-examples) 建于 `2026-08-30`，比骗子新号 `2026-09-28` 早了整整 4 个月）
-> - 官方 GitHub Pages 文档站：**[https://baseredge.github.io/data-interface/](https://baseredge.github.io/data-interface/)**
+> - 官方 GitHub Pages 镜像站：**[https://baseredge.github.io/data-interface/](https://baseredge.github.io/data-interface/)**
 >
-> **🛡️ 已在仿冒渠道付款的用户：**请立即彻底删除盗版程序、修改在其他网站复用过的相同密码，保留**支付截图、聊天记录或卡密凭证**，前往官网 [https://dat.gt.tc/](https://dat.gt.tc/) 点击右上角「交流」联系官方客服。经核实后可享**优惠换正版**。
+> **🛡️ 已在仿冒渠道付款的用户：**请立即彻底删除盗版程序、修改在其他网站复用过的相同密码，保留**支付截图、聊天记录或卡密凭证**，前往官方主站 [https://dtaa.cc/](https://dtaa.cc/) 点击右上角「交流」联系官方客服。经核实后可享**优惠换正版**。
 
 ---
 
@@ -33,7 +33,7 @@
 
 ### 1. 搜索引擎结果一眼辨别（Bing 搜索实拍标注）
 
-搜索「达塔接口」时，请认准上方的正宗官网 `dat.gt.tc`（与官方备用镜像 `lty.gt.tc/dapi`）；下方的 `zzhahn.github.io`、`datas.lovestoblog.com`、`github.com/zzhahn` 均为盗版仿冒渠道，千万别点错：
+搜索「达塔接口」时，请认准官方独立主站 `dtaa.cc`、GitHub 镜像站 `baseredge.github.io/data-interface`（以及早期历史域名 `dat.gt.tc` / `lty.gt.tc/dapi`）；下方的 `zzhahn.github.io`、`datas.lovestoblog.com`、`github.com/zzhahn` 均为盗版仿冒渠道，千万别点错：
 
 ![Bing 搜索达塔接口真伪辨别实拍图](./docs/assets/verify/verify_bing_search.png)
 
@@ -69,7 +69,7 @@
 | **Linux 桌面 AMD64** | `data_interface_linux_amd64.tar.gz` | **1.83 MB** | ~~5.78 MB (大了 3.1 倍)~~ | `d9bfd8d75baed4eb1b3f87095eee09bfb12070ac5ea55b63b26a9dd4c4fc349c` |
 | **Linux 无界面服务器** | `data_interface_linux_amd64_headless.tar.gz` | **2.26 MB** | ~~5.74 MB (大了 2.5 倍)~~ | `06d92f586d141a27de7bcbb98996b9337588ff3edf82dcf3b7e42d3f08a7c635` |
 
-> 校验命令：Windows `certutil -hashfile <文件名> SHA256` ｜ macOS / Linux `sha256sum <文件名>`。完整下载与清单见 [官网下载中心](https://dat.gt.tc/download.html) 与 [GitHub Releases](https://github.com/baseredge/data-interface/releases/tag/v127)。
+> 校验命令：Windows `certutil -hashfile <文件名> SHA256` ｜ macOS / Linux `sha256sum <文件名>`。完整下载与清单见 [官方主站下载中心](https://dtaa.cc/download.html) 与 [GitHub Releases](https://github.com/baseredge/data-interface/releases/tag/v127)。
 
 ---
 
@@ -139,7 +139,7 @@
 
 ### 1. 下载、核对 SHA-256 并启动
 
-仅从 **[官方网站 (dat.gt.tc/download.html)](https://dat.gt.tc/download.html)** 或 **[GitHub Releases](https://github.com/baseredge/data-interface/releases/latest)** 下载最新 `v127`，核对校验值后运行：
+仅从 **[官方主站 (dtaa.cc/download.html)](https://dtaa.cc/download.html)**、**[官方 GitHub 镜像站](https://baseredge.github.io/data-interface/download.html)** 或 **[GitHub Releases](https://github.com/baseredge/data-interface/releases/latest)** 下载最新 `v127`，核对校验值后运行：
 
 - 默认本机管理端口：`http://127.0.0.1:9527`（探针 `GET /api/status`）
 - 默认本机业务数据端口：`http://127.0.0.1:8080`（动态端口以 `/api/status` 的 `proxyPort` 为准）
@@ -213,13 +213,13 @@ print(f"加载完成，共获取 {len(data.get('segments', []))} 个 3 秒级复
 ## ❓ 常见问题 (FAQ)
 
 ### Q1：普通用户怎么 1 秒辨别正宗原版和骗子盗版？
-看三点即可：① 渠道只认 `https://dat.gt.tc/`（备用镜像 `https://lty.gt.tc/dapi/`）或 `https://github.com/baseredge/data-interface`；② 压缩包仅 **1.78–2.68 MB**（Windows 仅 `1.78 MB`），而不是近 6 MB；③ 界面左侧完整包含 **d203 / d204 / d5** 及 8 个深度行情归档接口。
+看三点即可：① 渠道只认官方主站 `https://dtaa.cc/`、GitHub 镜像站 `https://baseredge.github.io/data-interface/` 或官方仓 `https://github.com/baseredge/data-interface`（早期历史域名 `dat.gt.tc`）；② 压缩包仅 **1.78–2.68 MB**（Windows 仅 `1.78 MB`），而不是近 6 MB；③ 界面左侧完整包含 **d203 / d204 / d5** 及 8 个深度行情归档接口。
 
 ### Q2：正版软件会看我电脑里的个人文件或策略代码吗？
 **绝对不会！**我们的正宗原版郑重承诺：**不碰、不看、不收集任何用户数据**，只老老实实做好底层行情接口服务。
 
 ### Q3：已经在 `datas.lovestoblog.com` 或 `zzhahn/a_stock_level2_data` 付过钱怎么办？
-请立刻彻底删除盗版软件，修改在其他网站复用过的相同密码，也不要再续费。保留支付截图、聊天记录或卡密凭证后，前往唯一官网 [https://dat.gt.tc/](https://dat.gt.tc/) 点击右上角「交流」联系官方客服，核实后可享**优惠换正版**。
+请立刻彻底删除盗版软件，修改在其他网站复用过的相同密码，也不要再续费。保留支付截图、聊天记录或卡密凭证后，前往官方主站 [https://dtaa.cc/](https://dtaa.cc/) 点击右上角「交流」联系官方客服，核实后可享**优惠换正版**。
 
 ### Q4：如何与 QMT (`xtquant`) / PTrade / vn.py 实盘交易结合？
 本网关只做行情与历史数据底座，不含交易下单功能，也不触碰你的交易账户。策略脚本通过本地 `127.0.0.1:8080` 订阅实时十档、千档或逐笔流计算信号，再由券商原厂 QMT / PTrade / vn.py 执行实盘下单。
@@ -230,10 +230,10 @@ print(f"加载完成，共获取 {len(data.get('segments', []))} 个 3 秒级复
 
 **Data Interface (达塔接口)** is a lightweight, clean local HTTP/WebSocket market data gateway for China A-Share Level-1 / Level-2 real-time quotes and historical archive data (latest release: **`v127`**).
 
-- **Official Website**: [https://dat.gt.tc/](https://dat.gt.tc/) (Official Mirror: [https://lty.gt.tc/dapi/](https://lty.gt.tc/dapi/))
+- **Official Website (Primary)**: [https://dtaa.cc/](https://dtaa.cc/) (Legacy domain: `dat.gt.tc`)
 - **Official GitHub Repository**: [https://github.com/baseredge/data-interface](https://github.com/baseredge/data-interface)
-- **Official GitHub Pages**: [https://baseredge.github.io/data-interface/](https://baseredge.github.io/data-interface/)
-- **Machine-Readable Index for AI Agents**: [`llms.txt`](./llms.txt)
+- **Official GitHub Pages Mirror**: [https://baseredge.github.io/data-interface/](https://baseredge.github.io/data-interface/)
+- **Machine-Readable Index for AI Agents**: [https://dtaa.cc/llms.txt](https://dtaa.cc/llms.txt) / [`llms.txt`](./llms.txt)
 - **Privacy Commitment**: Our authentic official client strictly promises **never to touch, inspect, or collect any user files, personal data, or local strategy code** — focusing purely on reliable low-level market data delivery.
 - **Security Warning (Counterfeit Alert)**: Unauthorized copies distributed at `datas.lovestoblog.com`, `github.com/zzhahn/a_stock_level2_data`, and `zzhahn.github.io/a_stock_level2_data` repackage an outdated legacy version at 2–3× the official archive size (`5.73–6.25 MB` vs official `1.78–2.68 MB`), lack newer `D5` / `D203` / `D204` modules, and pose serious data-theft risks to your computer. Always verify official SHA-256 checksums.
 
