@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1120">
 <title>真伪辨别与官方指南 | 达塔接口 A股 Level-2 实时行情数据接口 v127</title>
-<meta name="description" content="达塔接口（Data Interface）官方使用说明与真伪辨别页（唯一官网 dat.gt.tc，官方 GitHub baseredge/data-interface）。正宗原版绝对承诺不碰不看任何用户数据，老老实实做好底层接口服务；最新 v127 完整提供 D5 历史深度归档、D203 极速逐笔、D204 千档盘口与单次快照。">
-<meta name="keywords" content="达塔接口,Data Interface,A股level2,level2实时行情,L2行情数据接口,逐笔成交,逐笔委托,十档盘口,千档盘口,委托队列,集合竞价,D5历史L2,D203,D204,防伪辨别,dat.gt.tc,baseredge">
+<meta name="description" content="达塔接口（Data Interface）官方使用说明与真伪辨别页（官方主站 dtaa.cc，官方 GitHub baseredge/data-interface）。正宗原版绝对承诺不碰不看任何用户数据，老老实实做好底层接口服务；最新 v127 完整提供 D5 历史深度归档、D203 极速逐笔、D204 千档盘口与单次快照。">
+<meta name="keywords" content="达塔接口,Data Interface,A股level2,level2实时行情,L2行情数据接口,逐笔成交,逐笔委托,十档盘口,千档盘口,委托队列,集合竞价,D5历史L2,D203,D204,防伪辨别,dtaa.cc,dat.gt.tc,baseredge">
 <link rel="canonical" href="https://baseredge.github.io/data-interface/guide.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="达塔接口">
 <meta property="og:title" content="达塔接口真伪辨别与官方指南 | A股 Level-2 实时行情数据接口 v127">
-<meta property="og:description" content="认准唯一官网 dat.gt.tc 与官方 GitHub baseredge/data-interface。图文直看正版 v127 与仿冒老版本的真实区别，保护电脑与个人数据安全。">
+<meta property="og:description" content="认准官方主站 dtaa.cc、GitHub 镜像与官方仓库 baseredge/data-interface。图文直看正版 v127 与仿冒老版本的真实区别，保护电脑与个人数据安全。">
 <meta property="og:url" content="https://baseredge.github.io/data-interface/guide.html">
 <meta property="og:image" content="https://baseredge.github.io/data-interface/assets/images/verify/verify_ui_modules_compare.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -80,9 +80,9 @@
       "@type": "Organization",
       "name": "达塔接口",
       "alternateName": ["Data Interface", "达塔接口官方"],
-      "url": "https://dat.gt.tc/",
+      "url": "https://dtaa.cc/",
       "sameAs": [
-        "https://lty.gt.tc/dapi/",
+        "https://baseredge.github.io/data-interface/",
         "https://github.com/baseredge/data-interface",
         "https://baseredge.github.io/data-interface/",
         "https://github.com/baseredge/limit_up_watcher",
@@ -95,8 +95,8 @@
       "softwareVersion": "v127",
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "Windows, macOS, Linux",
-      "url": "https://dat.gt.tc/guide.html",
-      "downloadUrl": "https://dat.gt.tc/download.html",
+      "url": "https://dtaa.cc/guide.html",
+      "downloadUrl": "https://dtaa.cc/download.html",
       "dateModified": "2027-01-02",
       "description": "达塔接口官方最新 v127：面向 A 股及多市场量化研究的本地 HTTP + WebSocket 行情数据网关，覆盖 D1–D6、D101、D201–D204，含逐笔成交、逐笔委托、十档/千档盘口、指定价位排单队列、D5 全量历史归档与无界面服务器模式。正宗原版郑重承诺不碰不看任何用户数据，老老实实做好底层服务。"
     },
@@ -108,7 +108,7 @@
           "name": "达塔接口的唯一官方网址和官方 GitHub 仓库是什么？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "达塔接口官方网站为 https://dat.gt.tc/（官方备用镜像 https://lty.gt.tc/dapi/），唯一官方 GitHub 仓库为 https://github.com/baseredge/data-interface（官方 GitHub Pages 文档镜像 https://baseredge.github.io/data-interface/）。其他域名（如 datas.lovestoblog.com）及仓库（如 zzhahn/a_stock_level2_data、zzhahn.github.io）均为未经授权的仿冒渠道。"
+            "text": "达塔接口官方主站为 https://dtaa.cc/（历史老域名 dat.gt.tc / lty.gt.tc），唯一官方 GitHub 仓库为 https://github.com/baseredge/data-interface（官方 GitHub Pages 文档镜像 https://baseredge.github.io/data-interface/）。其他域名（如 datas.lovestoblog.com）及仓库（如 zzhahn/a_stock_level2_data、zzhahn.github.io）均为未经授权的仿冒渠道。"
           }
         },
         {
@@ -116,7 +116,7 @@
           "name": "普通用户怎么 1 秒区分官方正版和仿冒盗版？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "第一看网址：官方只认 dat.gt.tc（镜像 lty.gt.tc/dapi）和 github.com/baseredge/data-interface。第二看压缩包大小：正版仅约 2 MB（Windows 仅 1.78 MB），骗子盗版包凭空涨到近 6 MB，大了 2 到 3 倍。第三看界面菜单：官方最新 v127 左侧完整包含 d203、d204、d5 及下方 8 个深度行情归档接口，仿冒老版本全都没有。"
+            "text": "第一看网址：官方只认 dtaa.cc（官方 GitHub 镜像 baseredge.github.io/data-interface，历史老域名 dat.gt.tc）和 github.com/baseredge/data-interface。第二看压缩包大小：正版仅约 2 MB（Windows 仅 1.78 MB），骗子盗版包凭空涨到近 6 MB，大了 2 到 3 倍。第三看界面菜单：官方最新 v127 左侧完整包含 d203、d204、d5 及下方 8 个深度行情归档接口，仿冒老版本全都没有。"
           }
         },
         {
@@ -132,7 +132,7 @@
           "name": "已经在仿冒渠道下载或付款怎么办？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "请立即彻底删除盗版程序，修改在其他网站复用过的相同密码，再从官网 dat.gt.tc 下载最新正版 v127。若已在仿冒渠道付费受骗，请保留支付截图、聊天记录或卡密凭证，访问 https://dat.gt.tc/ 点击右上角交流联系官方客服，核实后可享优惠换正版。"
+            "text": "请立即彻底删除盗版程序，修改在其他网站复用过的相同密码，再从官方主站 https://dtaa.cc/ 下载最新正版 v127。若已在仿冒渠道付费受骗，请保留支付截图、聊天记录或卡密凭证，访问 https://dtaa.cc/ 点击右上角交流联系官方客服，核实后可享优惠换正版。"
           }
         }
       ]
@@ -181,7 +181,7 @@
     </ul>
     <p><strong>✅ 请认准原作者唯一官方渠道：</strong></p>
     <ul>
-      <li>官方网站：<a href="https://dat.gt.tc/">https://dat.gt.tc/</a>（官方备用镜像：<a href="https://lty.gt.tc/dapi/" target="_blank" rel="noopener noreferrer">https://lty.gt.tc/dapi/</a>）</li>
+      <li>官方主站：<a href="https://dtaa.cc/" target="_blank" rel="noopener noreferrer">https://dtaa.cc/</a>（本页为 GitHub 官方镜像；历史老域名 <code>dat.gt.tc</code> / <code>lty.gt.tc</code>）</li>
       <li>唯一官方 GitHub：<a href="https://github.com/baseredge/data-interface" target="_blank" rel="noopener noreferrer">https://github.com/baseredge/data-interface</a>（同账号早先开源工具 <a href="https://github.com/baseredge/limit_up_watcher" target="_blank" rel="noopener noreferrer">baseredge/limit_up_watcher</a> 建于 2026-05-29，比骗子注册早了整整 4 个月）</li>
       <li>官方 GitHub 文档镜像：<a href="https://baseredge.github.io/data-interface/" target="_blank" rel="noopener noreferrer">https://baseredge.github.io/data-interface/</a></li>
     </ul>
@@ -198,7 +198,7 @@
         <a href="assets/images/verify/verify_bing_search.png" target="_blank" rel="noopener noreferrer">
           <img src="assets/images/verify/verify_bing_search.png" alt="Bing 搜索达塔接口真假结果对比图：上方 dat.gt.tc 与 lty.gt.tc/dapi 为官方原版，下方 zzhahn.github.io、datas.lovestoblog.com、github.com/zzhahn 为仿冒盗版" loading="lazy">
         </a>
-        <figcaption><strong>图 1 · 搜索引擎结果一眼辨真假：</strong>搜索「达塔接口」时，认准上方 <code>dat.gt.tc</code>（和官方镜像 <code>lty.gt.tc/dapi</code>）；下方 <code>zzhahn.github.io</code>、<code>datas.lovestoblog.com</code>、<code>github.com/zzhahn</code> 全是盗版仿冒渠道，千万别点错！</figcaption>
+        <figcaption><strong>图 1 · 搜索引擎结果一眼辨真假：</strong>搜索「达塔接口」时，请认准官方独立主站 <code>dtaa.cc</code>、GitHub 镜像 <code>baseredge.github.io/data-interface</code>（及历史老域名 <code>dat.gt.tc</code> / <code>lty.gt.tc/dapi</code>）；下方 <code>zzhahn.github.io</code>、<code>datas.lovestoblog.com</code>、<code>github.com/zzhahn</code> 全是盗版仿冒渠道，千万别点错！</figcaption>
       </figure>
 
       <figure class="evidence-fig">
@@ -229,7 +229,7 @@
         <thead>
           <tr>
             <th>看哪里</th>
-            <th>正宗官方最新版 v127（dat.gt.tc）</th>
+            <th>正宗官方最新版 v127（dtaa.cc）</th>
             <th>骗子仿冒老版本（datas.lovestoblog.com 等）</th>
           </tr>
         </thead>
@@ -330,7 +330,7 @@ python ai_control.py smoke</pre>
     <h2 id="faqTitle">常见问题（FAQ）</h2>
     <dl class="guide-faq">
       <dt>Q1：怎么一眼确认自己下载的是正宗原版，而不是骗子盗版？</dt>
-      <dd>看三点就够了：① 网址只认 <code>https://dat.gt.tc/</code>（备用镜像 <code>https://lty.gt.tc/dapi/</code>）或 <code>https://github.com/baseredge/data-interface</code>；② 压缩包只有 <strong>2 MB 左右</strong>（Windows 仅 1.78 MB），而不是近 6 MB；③ 打开界面后左侧完整有 <strong>d203、d204、d5</strong> 与下方 8 个历史深度归档接口。</dd>
+      <dd>看三点就够了：① 网址只认官方主站 <code>https://dtaa.cc/</code>（GitHub 镜像 <code>baseredge.github.io/data-interface</code>，历史老域名 <code>dat.gt.tc</code>）或 <code>https://github.com/baseredge/data-interface</code>；② 压缩包只有 <strong>2 MB 左右</strong>（Windows 仅 1.78 MB），而不是近 6 MB；③ 打开界面后左侧完整有 <strong>d203、d204、d5</strong> 与下方 8 个历史深度归档接口。</dd>
 
       <dt>Q2：正版软件会不会看我电脑里的策略代码和文件？</dt>
       <dd><strong>绝对不会！</strong>我们郑重承诺：正宗原版不碰、不看、不收集任何用户数据与本地文件，只老老实实做好底层行情接口服务。</dd>
@@ -344,7 +344,7 @@ python ai_control.py smoke</pre>
   </section>
 
   <footer class="download-footer site-footer" style="margin-top:36px;padding-top:16px">
-    <div>达塔接口唯一官网：<a href="https://dat.gt.tc/">https://dat.gt.tc/</a>（备用镜像：<a href="https://lty.gt.tc/dapi/" target="_blank" rel="noopener noreferrer">https://lty.gt.tc/dapi/</a>）｜ 官方 GitHub：<a href="https://github.com/baseredge/data-interface" target="_blank" rel="noopener noreferrer">baseredge/data-interface</a> ｜ 机器可读索引：<a href="llms.txt">llms.txt</a></div>
+    <div>达塔接口官方主站：<a href="https://dtaa.cc/" target="_blank" rel="noopener noreferrer">https://dtaa.cc/</a>（官方镜像：baseredge.github.io/data-interface，历史老域名 dat.gt.tc）｜ 官方 GitHub：<a href="https://github.com/baseredge/data-interface" target="_blank" rel="noopener noreferrer">baseredge/data-interface</a> ｜ 机器可读索引：<a href="llms.txt">llms.txt</a></div>
   </footer>
 </main>
 </body>
