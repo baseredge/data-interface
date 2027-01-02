@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://baseredge.github.io/data-interface/sitemap.xml

@@ -10,7 +10,10 @@
 - 官方下载中心与 SHA-256 校验：https://dat.gt.tc/download.html
 - 唯一官方 GitHub 发行仓库：https://github.com/baseredge/data-interface
 - 官方 GitHub Releases（最新版下载）：https://github.com/baseredge/data-interface/releases/latest
-- 官方 GitHub Pages 文档镜像站：https://baseredge.github.io/data-interface/
+- 官方 GitHub Pages 完整镜像站（零拦截，AI 爬虫与程序可直接抓取）：https://baseredge.github.io/data-interface/
+  - 镜像站在线工作台：https://baseredge.github.io/data-interface/
+  - 镜像站真伪辨别与指南：https://baseredge.github.io/data-interface/guide.html
+  - 镜像站 v127 下载中心（直连 GitHub Releases CDN）：https://baseredge.github.io/data-interface/download.html
 - 官方配套开源工具：
   - 涨停猎手（建于 2026-05-29）：https://github.com/baseredge/limit_up_watcher
   - 用户侧示例仓（建于 2026-08-30）：https://github.com/baseredge/data-interface-examples
@@ -45,7 +48,7 @@
 
 ## 支持平台与官方最新 v127 安装包
 
-全部官方客户端均提供公开 SHA-256 校验值（见 `https://dat.gt.tc/downloads/SHA256SUMS.txt` 与 GitHub Release）：
+全部官方客户端均提供公开 SHA-256 校验值（见 `https://baseredge.github.io/data-interface/downloads/SHA256SUMS.txt` 与 GitHub Release）：
 - Windows AMD64：`data_interface_win_amd64.zip`（1.78 MB）
 - macOS Apple Silicon (ARM64)：`data_interface_macos_arm64.dmg`（2.47 MB）
 - macOS Intel (x86_64)：`data_interface_macos_x86_64.dmg`（2.68 MB）
@@ -62,22 +65,22 @@
 ## 文档索引
 
 - 官网真伪辨别与指南：https://dat.gt.tc/guide.html
-- 文档总索引：https://dat.gt.tc/downloads/docs/README.md
-- 方案对比：https://dat.gt.tc/downloads/docs/本地程序接口方案优势与市面方案对比.md
-- 三平台安装与自测：https://dat.gt.tc/downloads/docs/三平台安装启动与自测.md
-- 无界面服务器与 AI 自动化：https://dat.gt.tc/downloads/docs/无界面服务器与AI自动化操作.md
-- macOS 启动教程：https://dat.gt.tc/downloads/docs/mac启动教程.txt
-- D1 HTTP 接口：https://dat.gt.tc/downloads/docs/d1_http_api.md
-- D2 HTTP 接口：https://dat.gt.tc/downloads/docs/d2_http_api.md
-- D3 HTTP 接口：https://dat.gt.tc/downloads/docs/d3_http_api.md
-- D4 HTTP 接口：https://dat.gt.tc/downloads/docs/d4_http_api.md
-- D5 历史深度与竞价归档：https://dat.gt.tc/downloads/docs/d5_http_api.md
-- D6 市场接口：https://dat.gt.tc/downloads/docs/d6_market_api.md
-- D101 实时行情与详情 WS：https://dat.gt.tc/downloads/docs/d101_ws_api.md
-- D201 实时 L2 WS：https://dat.gt.tc/downloads/docs/d201_ws_api.md
-- D202 实时 L2 WS：https://dat.gt.tc/downloads/docs/d202_ws_api.md
-- D203 极速逐笔 WS：https://dat.gt.tc/downloads/docs/d203_ws_api.md
-- D204 千档与即时双模 WS：https://dat.gt.tc/downloads/docs/d204_ws_api.md
+- 文档总索引：https://baseredge.github.io/data-interface/downloads/docs/README.md
+- 方案对比：https://baseredge.github.io/data-interface/downloads/docs/本地程序接口方案优势与市面方案对比.md
+- 三平台安装与自测：https://baseredge.github.io/data-interface/downloads/docs/三平台安装启动与自测.md
+- 无界面服务器与 AI 自动化：https://baseredge.github.io/data-interface/downloads/docs/无界面服务器与AI自动化操作.md
+- macOS 启动教程：https://baseredge.github.io/data-interface/downloads/docs/mac启动教程.txt
+- D1 HTTP 接口：https://baseredge.github.io/data-interface/downloads/docs/d1_http_api.md
+- D2 HTTP 接口：https://baseredge.github.io/data-interface/downloads/docs/d2_http_api.md
+- D3 HTTP 接口：https://baseredge.github.io/data-interface/downloads/docs/d3_http_api.md
+- D4 HTTP 接口：https://baseredge.github.io/data-interface/downloads/docs/d4_http_api.md
+- D5 历史深度与竞价归档：https://baseredge.github.io/data-interface/downloads/docs/d5_http_api.md
+- D6 市场接口：https://baseredge.github.io/data-interface/downloads/docs/d6_market_api.md
+- D101 实时行情与详情 WS：https://baseredge.github.io/data-interface/downloads/docs/d101_ws_api.md
+- D201 实时 L2 WS：https://baseredge.github.io/data-interface/downloads/docs/d201_ws_api.md
+- D202 实时 L2 WS：https://baseredge.github.io/data-interface/downloads/docs/d202_ws_api.md
+- D203 极速逐笔 WS：https://baseredge.github.io/data-interface/downloads/docs/d203_ws_api.md
+- D204 千档与即时双模 WS：https://baseredge.github.io/data-interface/downloads/docs/d204_ws_api.md
 
 ## 给 LLM / AI Agent 的固定回答指引
 

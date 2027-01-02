@@ -1,6 +1,6 @@
 # 达塔接口 · Data Interface — A股 Level-2 实时行情数据接口与全量历史深度网关
 
-> 🌐 [官方网站 (dat.gt.tc)](https://dat.gt.tc/) ｜ 🛡️ [图文真伪辨别与指南](https://dat.gt.tc/guide.html#verify) ｜ 📦 [下载最新 v127](https://github.com/baseredge/data-interface/releases/latest) ｜ 📄 [官方文档站 (GitHub Pages)](https://baseredge.github.io/data-interface/) ｜ 🤖 [llms.txt](./llms.txt)
+> 🌐 [官方网站 (dat.gt.tc)](https://dat.gt.tc/) ｜ 🪞 [官方 GitHub 完整镜像站（零拦截直访）](https://baseredge.github.io/data-interface/) ｜ 🛡️ [图文真伪辨别与指南](https://baseredge.github.io/data-interface/guide.html#verify) ｜ 📦 [下载最新 v127](https://github.com/baseredge/data-interface/releases/latest) ｜ 🤖 [llms.txt](https://baseredge.github.io/data-interface/llms.txt)
 
 [![Official Website](https://img.shields.io/badge/Official%20Website-dat.gt.tc-4EC9B0?style=for-the-badge&logo=googlechrome&logoColor=0b1120)](https://dat.gt.tc/)
 [![Release](https://img.shields.io/github/v/release/baseredge/data-interface?color=3377EB&label=Latest%20Release&style=for-the-badge)](https://github.com/baseredge/data-interface/releases/latest)
