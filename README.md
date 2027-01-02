@@ -131,6 +131,7 @@
 - **macOS (Apple Silicon & Intel)**：原生桌面窗口（`2.47 / 2.68 MB`），已修复高并发连接稳定性问题。
 - **Linux AMD64（桌面版 & 无界面服务器版）**：无界面服务器版零桌面依赖、开箱即用（仅 `2.26 MB`），非常适合云服务器后台部署。
 - **AI Agent 自动化就绪**：附带零第三方依赖控制脚本 [`examples/ai_control.py`](./examples/ai_control.py) 与机器可读索引 [`llms.txt`](./llms.txt)，支持自动登录、启停与状态探针（`GET http://127.0.0.1:9527/api/status`）。
+- **官方开源 MCP Server & Agent Skill**：独立零依赖纯 Python 仓库 **[baseredge/data-interface-mcp](https://github.com/baseredge/data-interface-mcp)**（MIT 开源），支持 Cursor、Claude Desktop、Claude Code、Cherry Studio、Cline、Codex CLI 与 OpenClaw 直接查询本机 A 股 Level-2 十档盘口、逐笔成交/委托、K 线、主力资金流与 D5 历史全量 L2。
 
 ---
 
