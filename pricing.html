@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1120">
+<meta name="description" content="价格方案：按产品代码、产品描述和服务周期查看积分价格。">
+<link rel="icon" href="favicon.svg?v=73" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/design-tokens.css?v=20260901-style-3">
+<link rel="stylesheet" href="assets/css/pricing.css?v=20260902-static-1">
+<link rel="stylesheet" href="assets/css/site-shell.css?v=20260901-style-3">
+<link rel="stylesheet" href="assets/css/disclaimer.css?v=20260907-disclaimer-1">
+<link rel="canonical" href="https://baseredge.github.io/data-interface/pricing.html">
+<title>价格方案 | 达塔接口官方 v127</title>
+</head>
+<body class="site-page site-page--content site-page--pricing">
+<div class="site-disclaimer" role="note" aria-label="免责声明"><span class="site-disclaimer-title">免责声明</span><span class="site-disclaimer-text">本网站及其中的数据、图表、程序与示例仅供学习、研究和技术交流使用，不构成任何投资建议、交易建议或收益承诺，不应作为买卖、持仓或其他投资决策的依据。市场有风险，投资需谨慎。</span></div>
+<header class="pricing-topbar site-header">
+  <a class="pricing-brand site-brand" href="index.html" aria-label="返回工作台">
+    <img class="pricing-brand-mark site-brand-mark" src="favicon.svg?v=73" alt="" aria-hidden="true">
+    <span class="site-brand-name">达塔接口</span>
+  </a>
+  <nav class="pricing-nav site-nav" aria-label="页面导航">
+    <a class="pricing-nav-link site-nav-link is-active" href="pricing.html" aria-current="page">价格方案</a>
+    <a class="pricing-nav-link site-nav-link" href="guide.html">真伪辨别与指南</a>
+    <a class="pricing-nav-link site-nav-link" href="download.html">下载中心</a>
+    <a class="pricing-nav-link site-nav-link" href="index.html">返回工作台</a>
+  </nav>
+</header>
+
+<main class="pricing-main">
+  <section class="pricing-hero" aria-labelledby="pricingTitle">
+    <div class="pricing-hero-copy">
+      <div class="pricing-eyebrow">PRODUCT PRICING</div>
+      <h1 id="pricingTitle">价格方案</h1>
+      <p class="pricing-lead">按产品和服务周期查看积分价格，本页仅作展示。</p>
+    </div>
+  </section>
+
+  <section class="pricing-section" aria-labelledby="planTitle">
+    <div class="pricing-section-head">
+      <div>
+        <div class="pricing-section-kicker">PRODUCT PRICING</div>
+        <h2 id="planTitle">产品价格</h2>
+        <p>查看产品能力、适合场景和各周期价格；点击“全部中文方法”可展开方法目录。</p>
+      </div>
+      <div class="pricing-unit-badge"><span>当前展示单位</span><strong>积分</strong></div>
+    </div>
+    <div class="pricing-table-shell">
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th scope="col" class="pricing-code-col">产品代码</th>
+            <th scope="col" class="pricing-description-col">产品描述（功能内容 · 适合场景 · 中文方法名）</th>
+            <th scope="col">日</th>
+            <th scope="col">月</th>
+            <th scope="col">年</th>
+            <th scope="col">永久</th>
+          </tr>
+        </thead>
+        <tbody id="pricingTableBody">
+          <tr><td colspan="6" class="pricing-loading">正在加载价格方案…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div id="pricingMethodLayer" class="pricing-method-layer" hidden>
+    <div class="pricing-method-backdrop" data-method-close></div>
+    <section class="pricing-method-panel" role="dialog" aria-modal="true" aria-labelledby="pricingMethodTitle">
+      <div class="pricing-method-head">
+        <div>
+          <div class="pricing-method-kicker">METHOD CATALOG</div>
+          <h2 id="pricingMethodTitle">中文方法名</h2>
+          <p id="pricingMethodMeta">当前产品方法清单</p>
+        </div>
+        <button type="button" class="pricing-method-close" data-method-close aria-label="关闭方法清单">关闭 ×</button>
+      </div>
+      <div id="pricingMethodList" class="pricing-method-list" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section class="pricing-notes" aria-label="价格说明">
+    <span><b>周期</b> 日 / 月 / 年 / 永久方案</span>
+    <span><b>永久</b> 当前版本范围内的长期授权展示</span>
+    <span><b>说明</b> 未发布周期显示“待配置”</span>
+  </section>
+</main>
+
+<footer class="pricing-footer site-footer">
+  <div>产品代码、功能描述与展示价格按当前发布能力维护</div>
+</footer>
+
+<script src="assets/js/pricing.js?v=20260902-static-1"></script>
+</body>
+</html>

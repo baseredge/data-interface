@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1120">
+<title>真伪辨别与官方指南 | 达塔接口 A股 Level-2 实时行情数据接口 v127</title>
+<meta name="description" content="达塔接口（Data Interface）官方使用说明与真伪辨别页（唯一官网 dat.gt.tc，官方 GitHub baseredge/data-interface）。正宗原版绝对承诺不碰不看任何用户数据，老老实实做好底层接口服务；最新 v127 完整提供 D5 历史深度归档、D203 极速逐笔、D204 千档盘口与单次快照。">
+<meta name="keywords" content="达塔接口,Data Interface,A股level2,level2实时行情,L2行情数据接口,逐笔成交,逐笔委托,十档盘口,千档盘口,委托队列,集合竞价,D5历史L2,D203,D204,防伪辨别,dat.gt.tc,baseredge">
+<link rel="canonical" href="https://baseredge.github.io/data-interface/guide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="达塔接口">
+<meta property="og:title" content="达塔接口真伪辨别与官方指南 | A股 Level-2 实时行情数据接口 v127">
+<meta property="og:description" content="认准唯一官网 dat.gt.tc 与官方 GitHub baseredge/data-interface。图文直看正版 v127 与仿冒老版本的真实区别，保护电脑与个人数据安全。">
+<meta property="og:url" content="https://baseredge.github.io/data-interface/guide.html">
+<meta property="og:image" content="https://baseredge.github.io/data-interface/assets/images/verify/verify_ui_modules_compare.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="达塔接口真伪辨别与官方指南 | v127">
+<meta name="twitter:description" content="正宗原版仅约 2 MB，绝对承诺不碰不看任何用户数据；警惕 6 MB 盗版老版本危害电脑数据安全。">
+<meta name="twitter:image" content="https://baseredge.github.io/data-interface/assets/images/verify/verify_ui_modules_compare.png">
+<link rel="icon" href="favicon.svg?v=73" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/design-tokens.css?v=20260902-download-4">
+<link rel="stylesheet" href="assets/css/site-shell.css?v=20260902-download-4">
+<link rel="stylesheet" href="assets/css/download.css?v=20261226-126">
+<link rel="stylesheet" href="assets/css/disclaimer.css?v=20260907-disclaimer-1">
+<style>
+  .guide-main{max-width:1040px;margin:0 auto;padding:24px 20px 64px;line-height:1.78;color:#d6e0f0}
+  .guide-hero{padding:22px 24px;border:1px solid rgba(120,150,200,.28);border-radius:10px;background:#131d33}
+  .guide-tag{display:inline-block;padding:3px 9px;border-radius:4px;background:rgba(78,201,176,.14);border:1px solid rgba(78,201,176,.4);color:#7ee8d2;font-size:12px;font-weight:700}
+  .guide-main h1{margin:10px 0 12px;font-size:clamp(22px,3vw,30px);line-height:1.3;color:#f4f8ff}
+  .guide-main h2{margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid rgba(120,150,200,.24);font-size:20px;color:#8ee8d2}
+  .guide-main h3{margin:20px 0 8px;font-size:16px;color:#f4f8ff}
+  .guide-lead{font-size:14.5px;color:#dbe4f4;margin:0 0 14px}
+  .guide-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .guide-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:6px;font-size:13px;font-weight:700;text-decoration:none}
+  .guide-btn:hover{opacity:.9}
+  .guide-btn-primary{background:#4EC9B0;color:#0e1e29}
+  .guide-btn-secondary{background:rgba(51,119,235,.18);border:1px solid rgba(110,168,254,.45);color:#b7d3ff}
+  .guide-btn-danger{background:#dc2626;color:#fff}
+  .guide-alert-box{margin-top:24px;padding:20px 22px;border:1px solid rgba(239,68,68,.55);border-left:5px solid #ef4444;border-radius:10px;background:#1c1624}
+  .guide-alert-box h2{margin:0 0 10px;padding:0;border:0;color:#fca5a5;font-size:20px}
+  .guide-alert-box p{margin:8px 0;color:#f3dde2}
+  .promise-box{margin:16px 0;padding:15px 18px;border:1px solid rgba(34,197,94,.55);border-left:5px solid #22c55e;border-radius:8px;background:rgba(20,83,45,.32);color:#dcfce7}
+  .promise-box strong{color:#86efac;font-size:15px}
+  .guide-main code{padding:1px 5px;border-radius:4px;background:rgba(11,17,32,.75);border:1px solid rgba(120,150,200,.24);color:#ffd28b;font:12px/1.4 Consolas,monospace}
+  .guide-main a{color:#7ee8d2}
+  .guide-main ul,.guide-main ol{margin:8px 0 12px 22px}
+  .guide-main li{margin:6px 0}
+  .guide-table-wrap{overflow-x:auto;margin:14px 0}
+  .guide-table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+  .guide-table th,.guide-table td{border:1px solid rgba(120,150,200,.24);padding:9px 11px;text-align:left;vertical-align:top}
+  .guide-table th{background:rgba(78,201,176,.1);color:#8ee8d2;font-weight:700}
+  .guide-table td{color:#d3dcee}
+  .guide-table tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+  .badge-ok{color:#6ee7b7;font-weight:700}
+  .badge-bad{color:#fca5a5;font-weight:700}
+  .guide-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:14px 0}
+  .guide-card{padding:14px 16px;border:1px solid rgba(120,150,200,.24);border-radius:8px;background:#131d33}
+  .guide-card strong{display:block;color:#f4f8ff;margin-bottom:5px;font-size:14px}
+  .guide-card p{margin:0;font-size:13px;color:#b8c5dc}
+  .guide-migrate{margin-top:18px;padding:15px 18px;border:1px solid rgba(78,201,176,.45);border-radius:8px;background:rgba(78,201,176,.09);color:#dafaf2}
+  .guide-migrate strong{color:#7ee8d2}
+  .guide-faq dt{margin-top:16px;font-weight:700;color:#f0f6ff;font-size:14.5px}
+  .guide-faq dd{margin:6px 0 0;color:#c3cfe3;font-size:13.5px}
+  .guide-pre{padding:12px 14px;border:1px solid rgba(120,150,200,.24);border-radius:8px;background:#0d1424;color:#d6e2f5;overflow-x:auto;font:12px/1.6 Consolas,monospace}
+  .evidence-grid{display:grid;grid-template-columns:1fr;gap:20px;margin:16px 0 18px}
+  .evidence-fig{margin:0;padding:12px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:#ffffff;color:#1f2937}
+  .evidence-fig a{display:block;text-decoration:none}
+  .evidence-fig img{display:block;width:100%;height:auto;border-radius:4px}
+  .evidence-fig--narrow img{max-width:780px;margin:0 auto}
+  .evidence-fig figcaption{margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb;font-size:13px;color:#374151;line-height:1.65}
+  .evidence-fig figcaption strong{color:#b91c1c}
+  .evidence-fig figcaption code{background:#f3f4f6;border:1px solid #d1d5db;color:#111827}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "达塔接口",
+      "alternateName": ["Data Interface", "达塔接口官方"],
+      "url": "https://dat.gt.tc/",
+      "sameAs": [
+        "https://lty.gt.tc/dapi/",
+        "https://github.com/baseredge/data-interface",
+        "https://baseredge.github.io/data-interface/",
+        "https://github.com/baseredge/limit_up_watcher",
+        "https://github.com/baseredge/data-interface-examples"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "达塔接口 · A股 Level-2 实时行情数据接口",
+      "softwareVersion": "v127",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "url": "https://dat.gt.tc/guide.html",
+      "downloadUrl": "https://dat.gt.tc/download.html",
+      "dateModified": "2027-01-02",
+      "description": "达塔接口官方最新 v127：面向 A 股及多市场量化研究的本地 HTTP + WebSocket 行情数据网关，覆盖 D1–D6、D101、D201–D204，含逐笔成交、逐笔委托、十档/千档盘口、指定价位排单队列、D5 全量历史归档与无界面服务器模式。正宗原版郑重承诺不碰不看任何用户数据，老老实实做好底层服务。"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "达塔接口的唯一官方网址和官方 GitHub 仓库是什么？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "达塔接口官方网站为 https://dat.gt.tc/（官方备用镜像 https://lty.gt.tc/dapi/），唯一官方 GitHub 仓库为 https://github.com/baseredge/data-interface（官方 GitHub Pages 文档镜像 https://baseredge.github.io/data-interface/）。其他域名（如 datas.lovestoblog.com）及仓库（如 zzhahn/a_stock_level2_data、zzhahn.github.io）均为未经授权的仿冒渠道。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "普通用户怎么 1 秒区分官方正版和仿冒盗版？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "第一看网址：官方只认 dat.gt.tc（镜像 lty.gt.tc/dapi）和 github.com/baseredge/data-interface。第二看压缩包大小：正版仅约 2 MB（Windows 仅 1.78 MB），骗子盗版包凭空涨到近 6 MB，大了 2 到 3 倍。第三看界面菜单：官方最新 v127 左侧完整包含 d203、d204、d5 及下方 8 个深度行情归档接口，仿冒老版本全都没有。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "运行骗子的盗版软件有什么安全风险？官方正版会碰我的电脑数据吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "骗子连别人的正版程序都敢盗取私改倒卖，同样可能在盗版软件里动手脚，窃取用户电脑里的个人资料、账号密码、量化策略源码和本地文件。我们的正宗原版绝对承诺：不碰、不看、不收集任何用户数据，只老老实实做好底层接口服务。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "已经在仿冒渠道下载或付款怎么办？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "请立即彻底删除盗版程序，修改在其他网站复用过的相同密码，再从官网 dat.gt.tc 下载最新正版 v127。若已在仿冒渠道付费受骗，请保留支付截图、聊天记录或卡密凭证，访问 https://dat.gt.tc/ 点击右上角交流联系官方客服，核实后可享优惠换正版。"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="site-page site-page--content site-page--download">
+<div class="site-disclaimer" role="note" aria-label="免责声明"><span class="site-disclaimer-title">免责声明</span><span class="site-disclaimer-text">本网站及其中的数据、图表、程序与示例仅供学习、研究和技术交流使用，不构成任何投资建议、交易建议或收益承诺，不应作为买卖、持仓或其他投资决策的依据。市场有风险，投资需谨慎。</span></div>
+<header class="download-topbar site-header">
+  <a class="site-brand" href="index.html" aria-label="返回工作台">
+    <img class="site-brand-mark" src="favicon.svg?v=73" alt="" aria-hidden="true">
+    <span class="site-brand-name">达塔接口</span>
+  </a>
+  <nav class="site-nav" aria-label="页面导航">
+    <a class="site-nav-link is-active" href="guide.html" aria-current="page">真伪辨别与指南</a>
+    <a class="site-nav-link" href="#verify">图文辨真假</a>
+    <a class="site-nav-link" href="download.html">下载中心 v127</a>
+    <a class="site-nav-link" href="pricing.html">价格方案</a>
+    <a class="site-nav-link" href="https://github.com/baseredge/data-interface" target="_blank" rel="noopener noreferrer">官方 GitHub ↗</a>
+    <a class="site-nav-link" href="index.html">在线工作台</a>
+  </nav>
+</header>
+
+<main class="guide-main">
+  <section class="guide-hero">
+    <span class="guide-tag">达塔接口官方说明与真伪辨别 · 最新 v127</span>
+    <h1>达塔接口（Data Interface）官方指南与正版真伪辨别</h1>
+    <p class="guide-lead">达塔接口是一款轻量、干净的本地 A 股 Level-2 实时行情与历史深度数据接口（最新正式版 <strong>v127</strong>）。提供 <strong>逐笔成交、逐笔委托、十档/千档盘口、指定价位排单队列、集合竞价、全市场一键全推与 D5 历史深度归档</strong>，支持 Windows / macOS / Linux 桌面及无界面服务器。</p>
+    <div class="guide-actions">
+      <a class="guide-btn guide-btn-primary" href="download.html">下载官方最新 v127（约 2 MB 纯净版）</a>
+      <a class="guide-btn guide-btn-danger" href="#verify">⚠️ 必看：1 分钟辨别正版与仿冒骗子</a>
+      <a class="guide-btn guide-btn-secondary" href="https://github.com/baseredge/data-interface" target="_blank" rel="noopener noreferrer">唯一官方 GitHub ↗</a>
+      <a class="guide-btn guide-btn-secondary" href="index.html">进入在线工作台</a>
+    </div>
+  </section>
+
+  <section class="guide-alert-box" id="verify" aria-labelledby="verifyTitle">
+    <h2 id="verifyTitle">⚠️ 官方提醒：谨防盗版仿冒网站，保护你电脑里的数据安全！</h2>
+    <p>近期我们发现，以下第三方网站和仓库<strong>未经任何授权</strong>，直接盗取了我们的早期老版本程序，照搬了我们的软件截图、文档和教程，还换上了他自己的收款二维码冒充「达塔接口」收费倒卖：</p>
+    <ul>
+      <li>❌ 仿冒网站：<code>https://datas.lovestoblog.com/</code></li>
+      <li>❌ 仿冒 GitHub 仓库：<code>https://github.com/zzhahn/a_stock_level2_data</code></li>
+      <li>❌ 仿冒说明站：<code>https://zzhahn.github.io/a_stock_level2_data/</code></li>
+    </ul>
+    <p><strong>✅ 请认准原作者唯一官方渠道：</strong></p>
+    <ul>
+      <li>官方网站：<a href="https://dat.gt.tc/">https://dat.gt.tc/</a>（官方备用镜像：<a href="https://lty.gt.tc/dapi/" target="_blank" rel="noopener noreferrer">https://lty.gt.tc/dapi/</a>）</li>
+      <li>唯一官方 GitHub：<a href="https://github.com/baseredge/data-interface" target="_blank" rel="noopener noreferrer">https://github.com/baseredge/data-interface</a>（同账号早先开源工具 <a href="https://github.com/baseredge/limit_up_watcher" target="_blank" rel="noopener noreferrer">baseredge/limit_up_watcher</a> 建于 2026-05-29，比骗子注册早了整整 4 个月）</li>
+      <li>官方 GitHub 文档镜像：<a href="https://baseredge.github.io/data-interface/" target="_blank" rel="noopener noreferrer">https://baseredge.github.io/data-interface/</a></li>
+    </ul>
+
+    <div class="promise-box">
+      <strong>🛡️ 我们的正宗原版绝对承诺：不碰、不看任何用户数据，老老实实做好底层！</strong><br>
+      骗子连别人的正版软件都敢盗取私改、换码收钱，谁能保证他不在盗版里动歪脑筋，偷走你电脑里的个人资料、账号密码、量化策略源码和本地文件？<br>
+      而我们的正宗原版干干净净（Windows 安装包仅 <strong>1.78 MB</strong>），<strong>绝不触碰、绝不查看、绝不收集你电脑上的任何个人数据与策略代码，只老老实实做好底层行情接口服务！</strong>
+    </div>
+
+    <h3>一、4 张实拍对比图：普通人 1 分钟看穿真假（点击可放大）</h3>
+    <div class="evidence-grid">
+      <figure class="evidence-fig evidence-fig--narrow">
+        <a href="assets/images/verify/verify_bing_search.png" target="_blank" rel="noopener noreferrer">
+          <img src="assets/images/verify/verify_bing_search.png" alt="Bing 搜索达塔接口真假结果对比图：上方 dat.gt.tc 与 lty.gt.tc/dapi 为官方原版，下方 zzhahn.github.io、datas.lovestoblog.com、github.com/zzhahn 为仿冒盗版" loading="lazy">
+        </a>
+        <figcaption><strong>图 1 · 搜索引擎结果一眼辨真假：</strong>搜索「达塔接口」时，认准上方 <code>dat.gt.tc</code>（和官方镜像 <code>lty.gt.tc/dapi</code>）；下方 <code>zzhahn.github.io</code>、<code>datas.lovestoblog.com</code>、<code>github.com/zzhahn</code> 全是盗版仿冒渠道，千万别点错！</figcaption>
+      </figure>
+
+      <figure class="evidence-fig">
+        <a href="assets/images/verify/verify_ui_modules_compare.png" target="_blank" rel="noopener noreferrer">
+          <img src="assets/images/verify/verify_ui_modules_compare.png" alt="真实软件界面左右对比图：正版官方 v127 左侧完整包含 d203、d204、d5 及 8 个深度归档接口，仿冒旧版完全缺失" loading="lazy">
+        </a>
+        <figcaption><strong>图 2 · 真实软件界面左右对比（1 秒看穿真假）：</strong>原作者一直在持续升级，左侧菜单新增了 <strong>d203 极速逐笔（含撤单）、d204 千档与单次快照、d5 历史归档</strong> 以及下方 <strong>8 个深度行情归档接口</strong>；骗子没有源代码，只能一直卖早期老古董，这些新功能他全都没有！</figcaption>
+      </figure>
+
+      <figure class="evidence-fig">
+        <a href="assets/images/verify/verify_size_and_binary.png" target="_blank" rel="noopener noreferrer">
+          <img src="assets/images/verify/verify_size_and_binary.png" alt="安全提醒对比图：正版压缩包仅约 2 MB，骗子盗版凭空大出 2 到 3 倍接近 6 MB，提醒保护电脑数据与策略源码安全" loading="lazy">
+        </a>
+        <figcaption><strong>图 3 · 安装包大小异常 &amp; 电脑数据安全提醒：</strong>正版官方压缩包只有 <strong>1.78–2.68 MB</strong>，解压即用、干干净净；骗子的盗版包却凭空膨胀到 <strong>近 6 MB（大了 2~3 倍）</strong>！骗子敢偷软件就可能偷你电脑里的数据与策略代码，请远离来路不明的盗版包。</figcaption>
+      </figure>
+
+      <figure class="evidence-fig">
+        <a href="assets/images/verify/verify_star_anomaly.png" target="_blank" rel="noopener noreferrer">
+          <img src="assets/images/verify/verify_star_anomaly.png" alt="别被 500 多颗星迷惑：对比原创注册时间线、空白小号 Fork 与抄袭残留痕迹" loading="lazy">
+        </a>
+        <figcaption><strong>图 4 · 别被骗子“500 多颗星”迷惑：</strong>骗子账号 <code>zzhahn</code> 2026-09-28 才刚注册（0 粉丝、仅 1 个仓库），比官方账号早先项目晚了整整 4 个月；点开它的 Fork 列表全是同天批量注册、名字像乱码的 0 粉丝小号，连说明页底部都留着抄袭我们的「版权归达塔接口所有」。</figcaption>
+      </figure>
+    </div>
+
+    <h3>二、正版官方（v127）与骗子盗版老版本核心对比</h3>
+    <div class="guide-table-wrap">
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th>看哪里</th>
+            <th>正宗官方最新版 v127（dat.gt.tc）</th>
+            <th>骗子仿冒老版本（datas.lovestoblog.com 等）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>电脑与数据安全</strong></td>
+            <td><span class="badge-ok">✅ 绝对承诺：不碰、不看任何用户数据</span>，老老实实做好底层服务</td>
+            <td><span class="badge-bad">❌ 高危风险</span>：来路不明私改软件，可能夹带后门窃取电脑文件、账号与策略代码</td>
+          </tr>
+          <tr>
+            <td><strong>安装包大小</strong></td>
+            <td><span class="badge-ok">1.78–2.68 MB</span>（Windows 仅 1.78 MB），干干净净无捆绑</td>
+            <td><span class="badge-bad">5.73–6.25 MB</span>（凭空大出 2~3 倍），塞满私改文件与收款二维码</td>
+          </tr>
+          <tr>
+            <td><strong>D203 极速逐笔（含撤单）</strong></td>
+            <td><span class="badge-ok">✅ 完整支持</span>（速度快、字段全、含完整买卖撤单明细）</td>
+            <td><span class="badge-bad">❌ 完全没有</span></td>
+          </tr>
+          <tr>
+            <td><strong>D204 千档与单次快照</strong></td>
+            <td><span class="badge-ok">✅ 完整支持</span>（3 秒千档深度、单次十档+50 笔排单队列）</td>
+            <td><span class="badge-bad">❌ 完全没有</span></td>
+          </tr>
+          <tr>
+            <td><strong>D5 历史深度与竞价归档</strong></td>
+            <td><span class="badge-ok">✅ 完整支持</span>（可提取往日全市场逐笔与早盘竞价 8 个接口）</td>
+            <td><span class="badge-bad">❌ 完全没有</span></td>
+          </tr>
+          <tr>
+            <td><strong>后续更新与稳定性修复</strong></td>
+            <td><span class="badge-ok">✅ 原作者持续迭代维护</span>（已更新至 v127，多项线路优化与兼容性修复）</td>
+            <td><span class="badge-bad">❌ 永远停在早期老版本</span>（无源码无法升级，出问题没人修）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="guide-migrate">
+      <strong>🛡️ 已经在骗子渠道付过钱怎么办？「优惠换正版通道」：</strong><br>
+      1. <strong>第一步保安全</strong>：立刻彻底删除从仿冒网站/仓库下载的盗版程序；如果你在盗版里用过和其他网站一样的密码，请立刻去改密码。<br>
+      2. <strong>第二步留凭证</strong>：保存好你在仿冒渠道的<strong>付款截图、聊天记录或卡密截图</strong>。<br>
+      3. <strong>第三步找官方客服</strong>：前往 <a href="index.html">官网首页</a> 点击右上角「交流」联系官方客服。经核实后，可享<strong>优惠换正版</strong>，帮您安全换回官方最新版 v127！
+    </div>
+  </section>
+
+  <section aria-labelledby="modulesTitle">
+    <h2 id="modulesTitle">正版 v127 完整功能模块一览</h2>
+    <div class="guide-table-wrap">
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th>模块</th>
+            <th>协议</th>
+            <th>能做什么</th>
+            <th>文档</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>d101</code></td><td>WebSocket</td><td><strong>全市场一键全推与资产详情</strong>：一条指令覆盖 5500+ A 股、基金/ETF、可转债、期权、期货与港美股，支持 203 快照字段 + 200 详情字段</td><td><a href="downloads/docs/d101_ws_api.md">d101_ws_api.md</a></td></tr>
+          <tr><td><code>d201</code></td><td>WebSocket</td><td><strong>盘口排队穿透</strong>：十档买卖盘口、指定价位排单队列追踪（<code>price</code>）、全息队列、逐笔委托/成交、千档行情</td><td><a href="downloads/docs/d201_ws_api.md">d201_ws_api.md</a></td></tr>
+          <tr><td><code>d203</code></td><td>WebSocket</td><td><strong>极速逐笔专线（正版新增）</strong>：低延迟逐笔委托与成交推送、完整撤单跟踪、单据大小与档位标识、条件过滤与批量订阅</td><td><a href="downloads/docs/d203_ws_api.md">d203_ws_api.md</a></td></tr>
+          <tr><td><code>d204</code></td><td>WebSocket</td><td><strong>千档全景与单次快照（正版新增）</strong>：3 秒千档深度推送 + 免长连 <code>once</code> 十档综合快照/前 50 笔排单队列 + 毫秒授时</td><td><a href="downloads/docs/d204_ws_api.md">d204_ws_api.md</a></td></tr>
+          <tr><td><code>d5</code></td><td>HTTP</td><td><strong>全量历史 L2 与竞价归档（正版新增）</strong>：按日期与股票提取往日全日逐笔委托、逐笔成交及早盘竞价数据，方便回测复盘</td><td><a href="downloads/docs/d5_http_api.md">d5_http_api.md</a></td></tr>
+          <tr><td><code>d202</code></td><td>WebSocket</td><td><strong>深度行情通道</strong>：十档深度、千档行情、逐笔委托/成交、排队分布与大单资金统计</td><td><a href="downloads/docs/d202_ws_api.md">d202_ws_api.md</a></td></tr>
+          <tr><td><code>d3</code></td><td>HTTP</td><td><strong>3 秒级历史复盘</strong>：按 3 秒切片还原往日盘口快照与逐笔成交，不用自己建数据库</td><td><a href="downloads/docs/d3_http_api.md">d3_http_api.md</a></td></tr>
+          <tr><td><code>d2</code></td><td>HTTP</td><td><strong>主力资金与情绪周期</strong>：全天 240 根分档主力资金流、涨停连板梯队、龙虎榜席位与板块轮动</td><td><a href="downloads/docs/d2_http_api.md">d2_http_api.md</a></td></tr>
+          <tr><td><code>d4</code></td><td>HTTP</td><td><strong>特征宽表与多日分时</strong>：全品种分页筛选、自定义字段、K 线与多日 1 分钟分时资金</td><td><a href="downloads/docs/d4_http_api.md">d4_http_api.md</a></td></tr>
+          <tr><td><code>d6</code></td><td>HTTP / WS</td><td><strong>盘口异动与筹码</strong>：56 个敏捷接口 + 实时推送，含抢筹排行、板块异动、龙头挖掘、筹码分布与融资融券</td><td><a href="downloads/docs/d6_market_api.md">d6_market_api.md</a></td></tr>
+          <tr><td><code>d1</code></td><td>HTTP</td><td><strong>综合投研资讯</strong>：128 个 HTTP 接口，涵盖快讯公告、研报、基本面、全市场指标与海外指数</td><td><a href="downloads/docs/d1_http_api.md">d1_http_api.md</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="quickstartTitle">
+    <h2 id="quickstartTitle">30 秒下载、核对与启动</h2>
+    <div class="guide-cards">
+      <div class="guide-card">
+        <strong>① 认准官方下载并核对校验值</strong>
+        <p>仅从 <a href="download.html">官网下载中心</a> 或 <a href="https://github.com/baseredge/data-interface/releases/latest" target="_blank" rel="noopener noreferrer">官方 GitHub Release</a> 下载最新 v127（仅约 2 MB），下载后可核对 SHA-256 确保原汁原味。</p>
+      </div>
+      <div class="guide-card">
+        <strong>② 本机运行，不碰用户数据</strong>
+        <p>启动后在自己电脑上开启本地管理端口 <code>127.0.0.1:9527</code> 与数据端口 <code>127.0.0.1:8080</code>，只负责传行情，不读、不看你的任何个人文件或策略源码。</p>
+      </div>
+      <div class="guide-card">
+        <strong>③ 支持桌面、Linux 服务器与 AI 自动化</strong>
+        <p>提供 Windows / macOS / Linux 桌面版和零依赖的 Linux 无界面服务器版，并附带纯标准库脚本 <a href="downloads/examples/ai_control.py">ai_control.py</a>。</p>
+      </div>
+    </div>
+    <pre class="guide-pre"># 本机状态自测（仅需 Python 3 标准库）
+python ai_control.py status
+python ai_control.py smoke</pre>
+  </section>
+
+  <section aria-labelledby="faqTitle">
+    <h2 id="faqTitle">常见问题（FAQ）</h2>
+    <dl class="guide-faq">
+      <dt>Q1：怎么一眼确认自己下载的是正宗原版，而不是骗子盗版？</dt>
+      <dd>看三点就够了：① 网址只认 <code>https://dat.gt.tc/</code>（备用镜像 <code>https://lty.gt.tc/dapi/</code>）或 <code>https://github.com/baseredge/data-interface</code>；② 压缩包只有 <strong>2 MB 左右</strong>（Windows 仅 1.78 MB），而不是近 6 MB；③ 打开界面后左侧完整有 <strong>d203、d204、d5</strong> 与下方 8 个历史深度归档接口。</dd>
+
+      <dt>Q2：正版软件会不会看我电脑里的策略代码和文件？</dt>
+      <dd><strong>绝对不会！</strong>我们郑重承诺：正宗原版不碰、不看、不收集任何用户数据与本地文件，只老老实实做好底层行情接口服务。</dd>
+
+      <dt>Q3：已经不小心从 datas.lovestoblog.com 或 zzhahn 仓库买过卡密怎么办？</dt>
+      <dd>请立刻停止使用盗版软件、彻底删除并修改复用过的相同密码。保存好付款截图、聊天记录或卡密凭证，在 <a href="index.html">官网首页</a> 右上角点「交流」找官方客服，核实后可享<strong>优惠换正版</strong>。</dd>
+
+      <dt>Q4：达塔接口能直接下单交易吗？</dt>
+      <dd>不能。达塔接口专注做好底层行情与历史数据服务，不含下单功能，也不触碰你的交易账户，可与 QMT（xtquant）/ PTrade / vn.py 自由搭配使用。</dd>
+    </dl>
+  </section>
+
+  <footer class="download-footer site-footer" style="margin-top:36px;padding-top:16px">
+    <div>达塔接口唯一官网：<a href="https://dat.gt.tc/">https://dat.gt.tc/</a>（备用镜像：<a href="https://lty.gt.tc/dapi/" target="_blank" rel="noopener noreferrer">https://lty.gt.tc/dapi/</a>）｜ 官方 GitHub：<a href="https://github.com/baseredge/data-interface" target="_blank" rel="noopener noreferrer">baseredge/data-interface</a> ｜ 机器可读索引：<a href="llms.txt">llms.txt</a></div>
+  </footer>
+</main>
+</body>
+</html>
